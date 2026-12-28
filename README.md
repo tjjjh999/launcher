@@ -33,4 +33,11 @@
 
 - 所有自定义模板、历史记录与收藏均仅保存在本机浏览器的 `localStorage` 中。
 - 不含任何外部统计代码、广告或 API 请求。
-- 更新代码后，只需修改 `sw.js` 中的 `CACHE_NAME`（如改为 `v2`），手机端下次联网时会自动更新缓存。
+- **未装跳官网开关（Android / 桌面端）**：快速启动区右侧配有「未装跳官网」开关（默认关闭，状态记忆在 `localStorage`）。Android 上两种状态都会先尝试通过 `intent://` 唤起对应原生 App，并提前将提示词复制到剪贴板：
+  - **开启（未装跳官网）**：若未安装 App，回退到官网介绍页（ChatGPT `https://openai.com/chatgpt/`、Grok `https://x.ai/grok`、Gemini `https://gemini.google/`）；非 Android 设备直接打开官网。
+  - **关闭（未装跳网页）**：若未安装 App，回退到网页对话版（ChatGPT / Grok 支持 `?q=` 预填，Gemini 打开 `https://gemini.google.com/app`）；非 Android 设备直接打开网页对话版。
+- 更新代码后，新增 **「并行验收」** 模式（顶部双标签切换，内含 **「API 自动并行」** 与 **「免 Key 手动验收」** 两种子模式）：
+  - 支持在「API 配置」中本地填写 OpenAI / xAI Grok / Google Gemini 的 API Key、模型名称与可选自定义 Base URL（Key 仅存于本机 `localStorage`，不上传第三方服务器）。
+  - 可分别或一键并行运行三路任务（`Promise.allSettled`），对结果标记「通过 / 待修改 / 重跑 / 复制结果」，并一键导出 Markdown 汇总验收报告；无 Key 或遇到跨域限制时可随时「复制并跳 App」。
+- 更新代码后，免 Key 手动验收新增 **「全部运行」顺次接力队列**（附「同题同步三家」与「重置本轮」）：自动按序复制并唤起各 App，切回本页后顶部吸顶引导栏可一键「粘贴结果并跳下一个 / 完成本轮」，并高亮「一键汇总导出」Markdown 报告。
+- 更新代码后，本版（v8）已修复 Android `intent://` 同步手势激活问题（不再 `await` 剪贴板后再跳转，并补齐 `action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;`），将 `sw.js` 中的 `CACHE_NAME` 升级为 `ai-launcher-pwa-v8`，重新部署后手机端下次联网打开会自动更新缓存。

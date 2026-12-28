@@ -355,6 +355,76 @@
       color: var(--text-muted);
     }
 
+    .section-head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .app-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .app-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .app-toggle input:checked + .toggle-track {
+      background: var(--chatgpt-accent);
+    }
+
+    .app-toggle input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(14px);
+    }
+
+    .app-toggle input:focus-visible + .toggle-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .launch-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding: 0 4px;
+      margin: 0;
+    }
+
     .launch-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -439,10 +509,25 @@
     }
 
     .launch-sub {
-      font-size: 11.5px;
-      font-weight: 500;
+      font-size: 10.5px;
+      font-weight: 600;
       line-height: 1.2;
-      opacity: 0.9;
+      opacity: 0.92;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    .version-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 700;
+      vertical-align: middle;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      letter-spacing: 0;
     }
 
     /* Collapsible Home Screen Tip */
@@ -749,6 +834,602 @@
       margin-bottom: 3px;
     }
 
+    /* Top Mode Switcher */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .mode-btn {
+      height: 38px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-view {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Parallel Workbench */
+    .submode-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .submode-btn {
+      height: 34px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .submode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .manual-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .reply-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .reply-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .reply-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .reply-textarea {
+      width: 100%;
+      min-height: 92px;
+      max-height: 260px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.55;
+      outline: none;
+    }
+
+    /* Guided Relay Queue Banner (v6) */
+    .queue-banner {
+      position: sticky;
+      top: max(8px, env(safe-area-inset-top));
+      z-index: 40;
+      background: var(--text);
+      color: var(--bg);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .queue-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .queue-step-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(128, 128, 128, 0.25);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .queue-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn-queue-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .btn-queue-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(128, 128, 128, 0.24);
+      color: var(--bg);
+    }
+
+    .task-card.is-queue-active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-md);
+    }
+
+    .task-card.is-queue-waiting {
+      opacity: 0.92;
+    }
+
+    .status-queue-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .status-queue-waiting {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .btn-export-highlight {
+      background: var(--chatgpt-accent) !important;
+      color: #ffffff !important;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reply-textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .api-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .api-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .api-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .api-summary-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: auto;
+      margin-right: 4px;
+    }
+
+    .api-details[open] .tip-chevron {
+      transform: rotate(180deg);
+    }
+
+    .api-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .security-warning {
+      margin: 0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--star-soft);
+      color: var(--star);
+      font-size: 12px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .api-group {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .api-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .api-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .api-dot.chatgpt { background: var(--chatgpt-accent); }
+    .api-dot.grok { background: var(--grok-accent); }
+    .api-dot.gemini { background: var(--gemini-accent); }
+
+    .api-input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .api-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .api-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .api-field input {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .api-field input:focus {
+      border-color: var(--accent);
+    }
+
+    .api-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 440px) {
+      .api-two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .api-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Global Action Bar */
+    .wb-bar {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wb-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wb-progress {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wb-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-run-all {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn-run-all:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    /* Task Cards */
+    .wb-tasks {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .task-card[data-agent="chatgpt"] { border-top: 3px solid var(--chatgpt-accent); }
+    .task-card[data-agent="grok"] { border-top: 3px solid var(--grok-accent); }
+    .task-card[data-agent="gemini"] { border-top: 3px solid var(--gemini-accent); }
+
+    .task-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-agent {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .task-agent-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .task-agent-badge.chatgpt { background: var(--chatgpt-accent); color: #fff; }
+    .task-agent-badge.grok { background: var(--grok-accent); color: var(--bg); }
+    .task-agent-badge.gemini { background: var(--gemini-accent); color: #fff; }
+
+    .task-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .task-elapsed {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .status-idle { background: var(--surface-subtle); color: var(--text-secondary); }
+    .status-running { background: var(--accent-soft); color: var(--accent-text); }
+    .status-done { background: var(--chatgpt-bg); color: var(--chatgpt-ink); }
+    .status-approved { background: var(--chatgpt-accent); color: #ffffff; }
+    .status-revise { background: var(--star-soft); color: var(--star); }
+    .status-error { background: var(--danger-soft); color: var(--danger); }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .status-running::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+
+    .task-prompt {
+      width: 100%;
+      min-height: 78px;
+      max-height: 200px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    .task-prompt:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+
+    .btn-sm:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .btn-sm.primary {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn-sm.primary:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .btn-sm.approve {
+      background: var(--chatgpt-bg);
+      color: var(--chatgpt-ink);
+    }
+
+    .btn-sm.approve.active {
+      background: var(--chatgpt-accent);
+      color: #ffffff;
+    }
+
+    .btn-sm.revise {
+      background: var(--star-soft);
+      color: var(--star);
+    }
+
+    .btn-sm.revise.active {
+      background: var(--star);
+      color: #ffffff;
+    }
+
+    .result-box {
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .result-box.is-error {
+      background: var(--danger-soft);
+      border-color: rgba(220, 38, 38, 0.25);
+      color: var(--danger);
+      font-size: 12.5px;
+    }
+
+    .review-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -968,7 +1649,7 @@
         </svg>
       </div>
       <div class="header-text">
-        <h1>AI 三合一快捷启动台</h1>
+        <h1>AI 三合一快捷启动台<span class="version-pill">v8</span></h1>
         <p>写一次提示词，一键复制到剪贴板并直达 AI</p>
       </div>
       <button type="button" class="btn-install hidden" id="installAppBtn" aria-label="安装为独立应用">
@@ -981,6 +1662,27 @@
       </button>
     </header>
 
+    <!-- Mode Switcher -->
+    <nav class="mode-switcher" role="tablist" aria-label="功能模式">
+      <button type="button" class="mode-btn active" role="tab" aria-selected="true" data-mode="launcher">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+        </svg>
+        快捷启动
+      </button>
+      <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="workbench">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <path d="M14 17l2 2 5-5" />
+        </svg>
+        并行验收
+      </button>
+    </nav>
+
+    <!-- View 1: Quick Launcher -->
+    <div id="view-launcher" class="mode-view">
     <!-- Prompt Composer -->
     <section class="card composer" aria-label="提示词输入区">
       <div class="composer-label-row">
@@ -1032,8 +1734,15 @@
     <!-- Launch Buttons -->
     <section class="launch-section" aria-label="选择 AI 启动">
       <div class="section-head">
-        <span class="section-title">快速启动</span>
-        <span class="launch-hint" id="launchHint">留空则直接打开网页</span>
+        <div class="section-head-left">
+          <span class="section-title">快速启动</span>
+          <span class="launch-hint" id="launchHint">留空则直接打开</span>
+        </div>
+        <label class="app-toggle" for="fallbackOfficialToggle" title="开启：优先打开 App，未安装时跳官网；关闭：优先打开 App，未安装时跳网页对话版">
+          <span>未装跳官网</span>
+          <input type="checkbox" id="fallbackOfficialToggle" />
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+        </label>
       </div>
 
       <div class="launch-grid">
@@ -1058,7 +1767,7 @@
           <span class="launch-sub" data-role="sub">直接打开</span>
         </button>
 
-        <button type="button" class="launch-card" data-ai="gemini" data-name="Gemini" data-url="https://gemini.google.com/">
+        <button type="button" class="launch-card" data-ai="gemini" data-name="Gemini" data-url="https://gemini.google.com/app">
           <span class="launch-icon" aria-hidden="true">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2.5l2.35 6.45L20.8 11.3l-6.45 2.35L12 20.1l-2.35-6.45L3.2 11.3l6.45-2.35L12 2.5z" />
@@ -1068,6 +1777,7 @@
           <span class="launch-sub" data-role="sub">直接打开</span>
         </button>
       </div>
+      <p class="launch-note" id="launchNote">Android 开启后优先唤起 App（未安装则回退网页版）。若目标 App 忽略链接预填，提示词已自动复制到剪贴板，一键粘贴即可。</p>
     </section>
 
     <!-- Collapsible Home Screen Hint -->
@@ -1090,6 +1800,7 @@
           <li><strong>Android 安装：</strong>用 Chrome 打开该 HTTPS 链接，点击右上角 <strong>「安装应用」</strong> 按钮（或浏览器菜单 <code>⋮</code> →「安装应用」/「添加到主屏幕」）。</li>
           <li><strong>iPhone 安装：</strong>Safari 打开后点底部分享按钮 →「添加到主屏幕」。</li>
           <li>全部模板、历史与收藏仅存于本机 <code>localStorage</code>，部署后支持离线打开。</li>
+          <li><strong>无法跳转本地 App 排查：</strong>请在 <strong>Android Chrome 或已安装的独立 PWA</strong> 中测试（Gemini 内置预览 WebView 会拦截 <code>intent://</code>）。若为荣耀 MagicOS 等系统，请确认已允许 Chrome「关联启动 / 打开外部应用」。</li>
         </ol>
         <div class="pwa-status" id="pwaStatus">
           <span class="pwa-dot" id="pwaDot"></span>
@@ -1146,6 +1857,185 @@
         <div id="favoritesList" class="item-list"></div>
       </div>
     </section>
+    </div>
+
+    <!-- View 2: 3-Task Parallel Workbench -->
+    <div id="view-workbench" class="mode-view hidden" aria-label="三任务并行工作台">
+      <!-- Sub-mode Switcher: API Auto vs Manual Zero-Key -->
+      <div class="submode-bar" role="tablist" aria-label="验收模式">
+        <button type="button" class="submode-btn active" role="tab" aria-selected="true" data-submode="api">
+          API 自动并行
+        </button>
+        <button type="button" class="submode-btn" role="tab" aria-selected="false" data-submode="manual">
+          免 Key 手动验收
+        </button>
+      </div>
+
+      <!-- Collapsible API Config -->
+      <details class="api-details" id="apiConfigDetails">
+        <summary class="api-summary">
+          <span class="tip-summary-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+            </svg>
+            API 配置
+          </span>
+          <span class="api-summary-meta" id="apiConfiguredSummary">已配置 0/3</span>
+          <svg class="tip-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="api-body">
+          <p class="security-warning">Key 仅保存在本机浏览器，不会上传到任何第三方服务器；请勿在公共设备上保存。</p>
+
+          <!-- OpenAI -->
+          <div class="api-group">
+            <div class="api-group-head">
+              <span><span class="api-dot chatgpt"></span>OpenAI (ChatGPT)</span>
+            </div>
+            <div class="api-field">
+              <label for="key-chatgpt">API Key</label>
+              <div class="api-input-row">
+                <input type="password" id="key-chatgpt" placeholder="sk-..." autocomplete="off" />
+                <button type="button" class="btn-sm" data-toggle-key="key-chatgpt" aria-label="显示或隐藏 OpenAI Key">显示</button>
+              </div>
+            </div>
+            <div class="api-two-col">
+              <div class="api-field">
+                <label for="model-chatgpt">模型名称</label>
+                <input type="text" id="model-chatgpt" value="gpt-4o-mini" placeholder="gpt-4o-mini" />
+              </div>
+              <div class="api-field">
+                <label for="base-chatgpt">Base URL（可选代理）</label>
+                <input type="url" id="base-chatgpt" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1" />
+              </div>
+            </div>
+          </div>
+
+          <!-- xAI Grok -->
+          <div class="api-group">
+            <div class="api-group-head">
+              <span><span class="api-dot grok"></span>xAI (Grok)</span>
+            </div>
+            <div class="api-field">
+              <label for="key-grok">API Key</label>
+              <div class="api-input-row">
+                <input type="password" id="key-grok" placeholder="xai-..." autocomplete="off" />
+                <button type="button" class="btn-sm" data-toggle-key="key-grok" aria-label="显示或隐藏 Grok Key">显示</button>
+              </div>
+            </div>
+            <div class="api-two-col">
+              <div class="api-field">
+                <label for="model-grok">模型名称</label>
+                <input type="text" id="model-grok" value="grok-3-mini" placeholder="grok-3-mini" />
+              </div>
+              <div class="api-field">
+                <label for="base-grok">Base URL（可选代理）</label>
+                <input type="url" id="base-grok" value="https://api.x.ai/v1" placeholder="https://api.x.ai/v1" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Google Gemini -->
+          <div class="api-group">
+            <div class="api-group-head">
+              <span><span class="api-dot gemini"></span>Google Gemini</span>
+            </div>
+            <div class="api-field">
+              <label for="key-gemini">API Key</label>
+              <div class="api-input-row">
+                <input type="password" id="key-gemini" placeholder="AIza..." autocomplete="off" />
+                <button type="button" class="btn-sm" data-toggle-key="key-gemini" aria-label="显示或隐藏 Gemini Key">显示</button>
+              </div>
+            </div>
+            <div class="api-two-col">
+              <div class="api-field">
+                <label for="model-gemini">模型名称</label>
+                <input type="text" id="model-gemini" value="gemini-2.5-flash" placeholder="gemini-2.5-flash" />
+              </div>
+              <div class="api-field">
+                <label for="base-gemini">Base URL（可选代理）</label>
+                <input type="url" id="base-gemini" value="https://generativelanguage.googleapis.com/v1beta" placeholder="https://generativelanguage.googleapis.com/v1beta" />
+              </div>
+            </div>
+          </div>
+
+          <div class="api-footer">
+            <span class="panel-hint">修改后自动保存至本机</span>
+            <button type="button" class="btn-danger-ghost" id="clearAllKeysBtn">清空所有 Key</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Sticky Guided Queue Banner (shown when Manual Relay Queue is active) -->
+      <section class="queue-banner hidden" id="queueBanner" aria-live="polite" aria-label="顺次接力引导栏">
+        <div class="queue-banner-head">
+          <span id="queueBannerTitle">正在等待回填</span>
+          <span class="queue-step-pill" id="queueBannerStep">1 / 3</span>
+        </div>
+        <div class="queue-banner-actions">
+          <button type="button" class="btn-queue-primary" id="queueNextBtn">粘贴结果并跳下一个</button>
+          <button type="button" class="btn-queue-secondary" id="queueSkipBtn">跳过此项</button>
+          <button type="button" class="btn-queue-secondary" id="queueEndBtn">结束队列</button>
+        </div>
+      </section>
+
+      <!-- Global Action Bar -->
+      <section class="card wb-bar" aria-label="并行运行与验收汇总">
+        <div class="wb-bar-top">
+          <span class="wb-progress" id="wbProgress">已完成 0/3 · 已通过 0/3</span>
+          <button type="button" class="btn-danger-ghost" id="resetTasksBtn">重置任务</button>
+        </div>
+        <p class="manual-hint hidden" id="manualHint">点「全部运行」将按顺序复制并跳转各 App；回到本页后点顶部引导栏一键粘贴并继续下一家。</p>
+        <div class="wb-actions">
+          <button type="button" class="btn-run-all" id="runAllBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            全部并行运行
+          </button>
+          <button type="button" class="btn-run-all hidden" id="manualRunAllBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            全部运行
+          </button>
+          <button type="button" class="btn-ghost hidden" id="syncPromptBtn" style="height:38px;">
+            同题同步三家
+          </button>
+          <button type="button" class="btn-ghost" id="exportReportBtn" style="height:38px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            一键汇总导出
+          </button>
+        </div>
+      </section>
+
+      <!-- Three Independent Task Cards -->
+      <section class="wb-tasks" id="wbTasksContainer" aria-label="三路任务卡片"></section>
+
+      <!-- Honest CORS / Network Tip -->
+      <details class="tip-details" id="corsTipDetails">
+        <summary class="tip-summary">
+          <span class="tip-summary-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            直连 API 说明（CORS / 网络限制）
+          </span>
+          <svg class="tip-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </summary>
+        <div class="tip-body">
+          浏览器直连部分模型 API 时，可能会因跨域（CORS）、网络环境或账户权限出现请求失败。若遇到报错，可以在上方「API 配置」中填写支持 CORS 的自定义 Base URL / 反向代理地址；也可以直接点击任务卡片里的「复制并跳 App」回退到手动使用。
+        </div>
+      </details>
+    </div>
   </main>
 
   <!-- Toast Container -->
@@ -1201,7 +2091,13 @@
         templates: 'ai_launcher_templates_v1',
         history: 'ai_launcher_history_v1',
         favorites: 'ai_launcher_favorites_v1',
-        draft: 'ai_launcher_draft_v1'
+        draft: 'ai_launcher_draft_v1',
+        fallbackOfficial: 'ai_launcher_fallback_official_v1',
+        activeMode: 'ai_launcher_mode_v1',
+        apiConfig: 'ai_launcher_api_config_v1',
+        wbTasks: 'ai_launcher_wb_tasks_v1',
+        wbSubmode: 'ai_launcher_wb_submode_v1',
+        wbQueue: 'ai_launcher_wb_queue_v1'
       };
 
       const MAX_HISTORY = 30;
@@ -1280,7 +2176,67 @@
       const favBtnText = document.getElementById('favBtnText');
       const copyOnlyBtn = document.getElementById('copyOnlyBtn');
       const launchHint = document.getElementById('launchHint');
+      const launchNote = document.getElementById('launchNote');
+      const fallbackOfficialToggle = document.getElementById('fallbackOfficialToggle');
       const launchCards = document.querySelectorAll('.launch-card');
+
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      const savedFallback = safeGet(STORAGE_KEYS.fallbackOfficial, false);
+      let fallbackToOfficial = typeof savedFallback === 'boolean' ? savedFallback : false;
+      if (fallbackOfficialToggle) {
+        fallbackOfficialToggle.checked = fallbackToOfficial;
+        fallbackOfficialToggle.addEventListener('change', () => {
+          fallbackToOfficial = fallbackOfficialToggle.checked;
+          safeSet(STORAGE_KEYS.fallbackOfficial, fallbackToOfficial);
+          updateComposerUI();
+          showToast(fallbackToOfficial
+            ? (isAndroid ? '已开启：优先 App，未装跳官网' : '已开启：将打开对应官网介绍页')
+            : (isAndroid ? '已关闭：优先 App，未装跳网页版' : '已关闭：将打开对应网页对话版'));
+        });
+      }
+
+      const AI_TARGETS = {
+        chatgpt: {
+          name: 'ChatGPT',
+          pkg: 'com.openai.chatgpt',
+          hostPath: 'chatgpt.com/',
+          officialUrl: 'https://openai.com/chatgpt/',
+          supportsQuery: true
+        },
+        grok: {
+          name: 'Grok',
+          pkg: 'ai.x.grok',
+          hostPath: 'grok.com/',
+          officialUrl: 'https://x.ai/grok',
+          supportsQuery: true
+        },
+        gemini: {
+          name: 'Gemini',
+          pkg: 'com.google.android.apps.bard',
+          hostPath: 'gemini.google.com/app',
+          officialUrl: 'https://gemini.google/',
+          supportsQuery: false
+        }
+      };
+
+      const MAX_QUERY_LEN = 1500;
+      function buildTargetUrls(aiKey, rawPrompt, useOfficialFallback) {
+        const cfg = AI_TARGETS[aiKey];
+        const trimmed = rawPrompt.trim();
+        const canPrefill = cfg.supportsQuery && trimmed.length > 0 && trimmed.length <= MAX_QUERY_LEN;
+        const query = canPrefill ? '?q=' + encodeURIComponent(trimmed) : '';
+        const webChatUrl = 'https://' + cfg.hostPath + query;
+        const fallbackUrl = useOfficialFallback ? cfg.officialUrl : webChatUrl;
+        const intentUrl =
+          'intent://' + cfg.hostPath + query +
+          '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=' + cfg.pkg +
+          ';S.browser_fallback_url=' + encodeURIComponent(fallbackUrl) + ';end';
+        return {
+          fallbackUrl,
+          intentUrl,
+          queryTruncated: !useOfficialFallback && cfg.supportsQuery && trimmed.length > MAX_QUERY_LEN
+        };
+      }
 
       const tabButtons = document.querySelectorAll('.tab-btn');
       const templatesCount = document.getElementById('templatesCount');
@@ -1345,7 +2301,52 @@
         }, actionLabel ? 4200 : 2600);
       }
 
-      // Clipboard helper with execCommand fallback
+      // Synchronous clipboard copy (preserves transient user-activation gesture for Android intent://)
+      function copySyncPreservingGesture(text) {
+        let ok = false;
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.top = '-9999px';
+          temp.style.left = '-9999px';
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          temp.setSelectionRange(0, text.length);
+          ok = document.execCommand('copy');
+          document.body.removeChild(temp);
+        } catch (err) {
+          ok = false;
+        }
+        // Fire-and-forget modern clipboard API without awaiting (never blocks intent navigation)
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            navigator.clipboard.writeText(text).catch(() => {});
+          } catch (err) {
+            // ignore
+          }
+        }
+        return ok;
+      }
+
+      // Synchronous external navigation via anchor click (Chrome Android / MagicOS friendly)
+      function triggerIntentSync(intentUrl) {
+        try {
+          const a = document.createElement('a');
+          a.href = intentUrl;
+          a.rel = 'noreferrer';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } catch (err) {
+          window.location.href = intentUrl;
+        }
+      }
+
+      // Clipboard helper with execCommand fallback (for standalone Copy buttons)
       async function copyToClipboard(text) {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           try {
@@ -1463,13 +2464,32 @@
         favBtnIcon.setAttribute('fill', starred ? 'currentColor' : 'none');
         favBtnText.textContent = starred ? '已收藏' : '收藏';
 
-        launchHint.textContent = hasText ? '点击自动复制并打开网页' : '留空则直接打开网页';
+        if (isAndroid) {
+          launchHint.textContent = fallbackToOfficial ? '未装回退官网' : '未装回退网页';
+        } else {
+          launchHint.textContent = fallbackToOfficial ? '打开官网' : (hasText ? '复制并开网页' : '打开网页版');
+        }
         launchCards.forEach(card => {
           const sub = card.querySelector('[data-role="sub"]');
           if (sub) {
-            sub.textContent = hasText ? '复制并打开' : '直接打开';
+            if (isAndroid) {
+              sub.textContent = fallbackToOfficial ? 'App·未装跳官网' : 'App·未装跳网页';
+            } else {
+              sub.textContent = fallbackToOfficial ? '打开官网' : (hasText ? '复制并开网页' : '打开网页');
+            }
           }
         });
+        if (launchNote) {
+          if (isAndroid) {
+            launchNote.textContent = fallbackToOfficial
+              ? '当前：优先唤起原生 App，若未安装则跳官网介绍页；提示词会自动复制到剪贴板，若 App 忽略预填直接粘贴即可。'
+              : '当前：优先唤起原生 App，若未安装则跳网页对话版；提示词会自动复制到剪贴板，若 App 忽略预填直接粘贴即可。';
+          } else {
+            launchNote.textContent = fallbackToOfficial
+              ? '当前为非 Android 设备，点击将打开对应 AI 官网介绍页（并自动复制提示词）。在 Android 上会优先唤起原生 App。'
+              : '当前为非 Android 设备，点击将直接打开对应网页对话版（并自动复制提示词）。在 Android 上会优先唤起原生 App。';
+          }
+        }
 
         safeSet(STORAGE_KEYS.draft, raw);
       }
@@ -1896,27 +2916,33 @@
         }
       });
 
-      // Launch AI buttons
+      // Launch AI buttons (strictly synchronous to preserve Android Chrome user-gesture activation)
       launchCards.forEach(card => {
-        card.addEventListener('click', async () => {
+        card.addEventListener('click', () => {
+          const aiKey = card.dataset.ai;
           const name = card.dataset.name;
-          const url = card.dataset.url;
           const text = promptInput.value;
           const hasText = text.trim().length > 0;
+          const { fallbackUrl, intentUrl, queryTruncated } = buildTargetUrls(aiKey, text, fallbackToOfficial);
+          const destLabel = isAndroid ? `${name} App` : (fallbackToOfficial ? `${name} 官网` : name);
 
           if (hasText) {
-            const ok = await copyToClipboard(text);
+            const ok = copySyncPreservingGesture(text);
             saveHistoryEntry(text, name);
-            if (ok) {
-              showToast(`已复制提示词，正在打开 ${name}...`);
-            } else {
-              showToast(`复制未成功，正在打开 ${name}...`);
-            }
+            showToast(
+              ok
+                ? (queryTruncated ? `内容较长已复制，正在打开 ${destLabel}...` : `已复制提示词，正在打开 ${destLabel}...`)
+                : `已尝试复制，正在打开 ${destLabel}...`
+            );
           } else {
-            showToast(`正在打开 ${name}...`);
+            showToast(`正在打开 ${destLabel}...`);
           }
 
-          window.open(url, '_blank', 'noopener,noreferrer');
+          if (isAndroid) {
+            triggerIntentSync(intentUrl);
+          } else {
+            window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+          }
         });
       });
 
@@ -1982,6 +3008,914 @@
             });
         });
       }
+
+      // ============================================================
+      // Mode Switcher & 3-Task Parallel Workbench (v4)
+      // ============================================================
+      const AGENT_LIST = ['chatgpt', 'grok', 'gemini'];
+      const DEFAULT_API_CONFIG = {
+        chatgpt: { key: '', model: 'gpt-4o-mini', baseUrl: 'https://api.openai.com/v1' },
+        grok: { key: '', model: 'grok-3-mini', baseUrl: 'https://api.x.ai/v1' },
+        gemini: { key: '', model: 'gemini-2.5-flash', baseUrl: 'https://generativelanguage.googleapis.com/v1beta' }
+      };
+      const DEFAULT_WB_TASKS = {
+        chatgpt: { prompt: '', status: 'idle', result: '', error: '', elapsedMs: null, updatedAt: null },
+        grok: { prompt: '', status: 'idle', result: '', error: '', elapsedMs: null, updatedAt: null },
+        gemini: { prompt: '', status: 'idle', result: '', error: '', elapsedMs: null, updatedAt: null }
+      };
+      const STATUS_META = {
+        idle: { label: '待命', cls: 'status-idle' },
+        running: { label: '运行中', cls: 'status-running' },
+        done: { label: '已完成', cls: 'status-done' },
+        approved: { label: '已通过', cls: 'status-approved' },
+        revise: { label: '待修改', cls: 'status-revise' },
+        error: { label: '失败', cls: 'status-error' }
+      };
+      const AGENT_ICONS = {
+        chatgpt: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>',
+        grok: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+        gemini: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.35 6.45L20.8 11.3l-6.45 2.35L12 20.1l-2.35-6.45L3.2 11.3l6.45-2.35L12 2.5z"/></svg>'
+      };
+
+      const savedApiCfg = safeGet(STORAGE_KEYS.apiConfig, {});
+      let apiConfig = {};
+      AGENT_LIST.forEach(agent => {
+        const s = savedApiCfg && savedApiCfg[agent] ? savedApiCfg[agent] : {};
+        apiConfig[agent] = {
+          key: typeof s.key === 'string' ? s.key : '',
+          model: typeof s.model === 'string' && s.model.trim() ? s.model.trim() : DEFAULT_API_CONFIG[agent].model,
+          baseUrl: typeof s.baseUrl === 'string' && s.baseUrl.trim() ? s.baseUrl.trim() : DEFAULT_API_CONFIG[agent].baseUrl
+        };
+      });
+
+      const savedWbTasks = safeGet(STORAGE_KEYS.wbTasks, {});
+      let wbTasks = {};
+      AGENT_LIST.forEach(agent => {
+        const s = savedWbTasks && savedWbTasks[agent] ? savedWbTasks[agent] : {};
+        const restoredStatus = s.status === 'running' ? 'idle' : (STATUS_META[s.status] ? s.status : 'idle');
+        wbTasks[agent] = {
+          prompt: typeof s.prompt === 'string' ? s.prompt : '',
+          status: restoredStatus,
+          result: typeof s.result === 'string' ? s.result : '',
+          error: typeof s.error === 'string' ? s.error : '',
+          elapsedMs: typeof s.elapsedMs === 'number' ? s.elapsedMs : null,
+          updatedAt: typeof s.updatedAt === 'number' ? s.updatedAt : null
+        };
+      });
+
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const viewLauncher = document.getElementById('view-launcher');
+      const viewWorkbench = document.getElementById('view-workbench');
+      const apiConfiguredSummary = document.getElementById('apiConfiguredSummary');
+      const clearAllKeysBtn = document.getElementById('clearAllKeysBtn');
+      const runAllBtn = document.getElementById('runAllBtn');
+      const exportReportBtn = document.getElementById('exportReportBtn');
+      const resetTasksBtn = document.getElementById('resetTasksBtn');
+      const wbProgress = document.getElementById('wbProgress');
+      const wbTasksContainer = document.getElementById('wbTasksContainer');
+      const submodeBtns = document.querySelectorAll('.submode-btn');
+      const apiConfigDetails = document.getElementById('apiConfigDetails');
+      const corsTipDetails = document.getElementById('corsTipDetails');
+      const manualHint = document.getElementById('manualHint');
+      const manualRunAllBtn = document.getElementById('manualRunAllBtn');
+      const syncPromptBtn = document.getElementById('syncPromptBtn');
+      const queueBanner = document.getElementById('queueBanner');
+      const queueBannerTitle = document.getElementById('queueBannerTitle');
+      const queueBannerStep = document.getElementById('queueBannerStep');
+      const queueNextBtn = document.getElementById('queueNextBtn');
+      const queueSkipBtn = document.getElementById('queueSkipBtn');
+      const queueEndBtn = document.getElementById('queueEndBtn');
+
+      let wbSubmode = safeGet(STORAGE_KEYS.wbSubmode, 'api') === 'manual' ? 'manual' : 'api';
+      const savedQueue = safeGet(STORAGE_KEYS.wbQueue, null);
+      let wbQueue = (savedQueue && typeof savedQueue === 'object' && Array.isArray(savedQueue.items))
+        ? {
+            active: Boolean(savedQueue.active),
+            items: savedQueue.items.filter(a => AGENT_LIST.includes(a)),
+            index: Number.isInteger(savedQueue.index) ? savedQueue.index : 0,
+            finishedHighlight: Boolean(savedQueue.finishedHighlight)
+          }
+        : { active: false, items: [], index: 0, finishedHighlight: false };
+
+      if (wbQueue.active && (wbQueue.items.length === 0 || wbQueue.index >= wbQueue.items.length)) {
+        wbQueue.active = false;
+      }
+
+      function saveQueue() {
+        safeSet(STORAGE_KEYS.wbQueue, wbQueue);
+        renderQueueBanner();
+      }
+
+      function renderQueueBanner() {
+        if (!queueBanner) return;
+        const showBanner = wbQueue.active && wbSubmode === 'manual' && wbQueue.items.length > 0 && wbQueue.index < wbQueue.items.length;
+        queueBanner.classList.toggle('hidden', !showBanner);
+        if (exportReportBtn) {
+          exportReportBtn.classList.toggle('btn-export-highlight', wbQueue.finishedHighlight && wbSubmode === 'manual');
+        }
+        if (!showBanner) return;
+        const currentAgent = wbQueue.items[wbQueue.index];
+        const currentName = AI_TARGETS[currentAgent].name;
+        const step = wbQueue.index + 1;
+        const total = wbQueue.items.length;
+        const isLast = wbQueue.index === total - 1;
+        if (queueBannerTitle) queueBannerTitle.textContent = `正在等待回填：${currentName}`;
+        if (queueBannerStep) queueBannerStep.textContent = `${step} / ${total}`;
+        if (queueNextBtn) queueNextBtn.textContent = isLast ? '粘贴结果并完成本轮' : '粘贴结果并跳下一个';
+      }
+
+      function switchWbSubmode(nextMode) {
+        wbSubmode = nextMode === 'manual' ? 'manual' : 'api';
+        safeSet(STORAGE_KEYS.wbSubmode, wbSubmode);
+        const isManual = wbSubmode === 'manual';
+        submodeBtns.forEach(btn => {
+          const active = btn.dataset.submode === wbSubmode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (apiConfigDetails) apiConfigDetails.classList.toggle('hidden', isManual);
+        if (corsTipDetails) corsTipDetails.classList.toggle('hidden', isManual);
+        if (runAllBtn) runAllBtn.classList.toggle('hidden', isManual);
+        if (manualRunAllBtn) manualRunAllBtn.classList.toggle('hidden', !isManual);
+        if (syncPromptBtn) syncPromptBtn.classList.toggle('hidden', !isManual);
+        if (manualHint) manualHint.classList.toggle('hidden', !isManual);
+        if (resetTasksBtn) resetTasksBtn.textContent = isManual ? '重置本轮' : '重置任务';
+        renderQueueBanner();
+        renderWorkbenchTasks();
+      }
+
+      submodeBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchWbSubmode(btn.dataset.submode));
+      });
+
+      function switchMode(mode) {
+        const target = mode === 'workbench' ? 'workbench' : 'launcher';
+        modeBtns.forEach(btn => {
+          const active = btn.dataset.mode === target;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (viewLauncher) viewLauncher.classList.toggle('hidden', target !== 'launcher');
+        if (viewWorkbench) viewWorkbench.classList.toggle('hidden', target !== 'workbench');
+        safeSet(STORAGE_KEYS.activeMode, target);
+      }
+
+      modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      });
+
+      function saveApiConfig() {
+        safeSet(STORAGE_KEYS.apiConfig, apiConfig);
+        updateApiSummary();
+      }
+
+      function updateApiSummary() {
+        const count = AGENT_LIST.filter(a => apiConfig[a].key.trim().length > 0).length;
+        if (apiConfiguredSummary) apiConfiguredSummary.textContent = `已配置 ${count}/3`;
+      }
+
+      function saveWbTasks() {
+        safeSet(STORAGE_KEYS.wbTasks, wbTasks);
+        updateWbProgress();
+      }
+
+      function updateWbProgress() {
+        const completed = AGENT_LIST.filter(a => ['done', 'approved', 'revise'].includes(wbTasks[a].status)).length;
+        const approved = AGENT_LIST.filter(a => wbTasks[a].status === 'approved').length;
+        if (wbProgress) wbProgress.textContent = `已完成 ${completed}/3 · 已通过 ${approved}/3`;
+      }
+
+      function formatElapsed(ms) {
+        if (typeof ms !== 'number' || Number.isNaN(ms)) return '';
+        return (ms / 1000).toFixed(1) + 's';
+      }
+
+      // Bind API config inputs
+      AGENT_LIST.forEach(agent => {
+        const keyEl = document.getElementById(`key-${agent}`);
+        const modelEl = document.getElementById(`model-${agent}`);
+        const baseEl = document.getElementById(`base-${agent}`);
+        if (keyEl) {
+          keyEl.value = apiConfig[agent].key;
+          keyEl.addEventListener('input', () => {
+            apiConfig[agent].key = keyEl.value.trim();
+            saveApiConfig();
+          });
+        }
+        if (modelEl) {
+          modelEl.value = apiConfig[agent].model;
+          modelEl.addEventListener('input', () => {
+            apiConfig[agent].model = modelEl.value.trim() || DEFAULT_API_CONFIG[agent].model;
+            saveApiConfig();
+          });
+        }
+        if (baseEl) {
+          baseEl.value = apiConfig[agent].baseUrl;
+          baseEl.addEventListener('input', () => {
+            apiConfig[agent].baseUrl = baseEl.value.trim() || DEFAULT_API_CONFIG[agent].baseUrl;
+            saveApiConfig();
+          });
+        }
+      });
+
+      document.querySelectorAll('[data-toggle-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.toggleKey);
+          if (!input) return;
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          btn.textContent = isPwd ? '隐藏' : '显示';
+        });
+      });
+
+      if (clearAllKeysBtn) {
+        clearAllKeysBtn.addEventListener('click', () => {
+          openConfirmModal(
+            '确认清空所有 API Key？',
+            '将清除本机保存的 OpenAI、Grok 和 Gemini API Key（模型名与 Base URL 保持不变）。',
+            () => {
+              AGENT_LIST.forEach(agent => {
+                apiConfig[agent].key = '';
+                const el = document.getElementById(`key-${agent}`);
+                if (el) el.value = '';
+              });
+              saveApiConfig();
+              showToast('已清空所有 API Key');
+            }
+          );
+        });
+      }
+
+      // Direct API callers
+      async function callAgentAPI(agent, promptText) {
+        const cfg = apiConfig[agent];
+        const key = cfg.key.trim();
+        const model = (cfg.model || DEFAULT_API_CONFIG[agent].model).trim();
+        const base = (cfg.baseUrl || DEFAULT_API_CONFIG[agent].baseUrl).trim().replace(/\/+$/, '');
+
+        if (!key) {
+          throw new Error('尚未配置 API Key，请先展开上方「API 配置」填写。');
+        }
+
+        if (agent === 'gemini') {
+          const endpoint = `${base}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+          const resp = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: promptText }] }]
+            })
+          });
+          const data = await resp.json().catch(() => null);
+          if (!resp.ok) {
+            const msg = data?.error?.message || `HTTP ${resp.status}`;
+            throw new Error(`请求失败：${msg}`);
+          }
+          const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+          if (!text) throw new Error('接口已返回，但未解析到文本内容。');
+          return text;
+        }
+
+        // OpenAI-compatible (ChatGPT & xAI Grok)
+        const endpoint = `${base}/chat/completions`;
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content: promptText }]
+          })
+        });
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok) {
+          const msg = data?.error?.message || data?.error || `HTTP ${resp.status}`;
+          throw new Error(`请求失败：${typeof msg === 'string' ? msg : JSON.stringify(msg)}`);
+        }
+        const text = data?.choices?.[0]?.message?.content?.trim();
+        if (!text) throw new Error('接口已返回，但未解析到文本内容。');
+        return text;
+      }
+
+      function launchAgentFallback(agent, promptText) {
+        const name = AI_TARGETS[agent].name;
+        const { fallbackUrl, intentUrl, queryTruncated } = buildTargetUrls(agent, promptText, fallbackToOfficial);
+        const destLabel = isAndroid ? `${name} App` : (fallbackToOfficial ? `${name} 官网` : name);
+        if (promptText.trim()) {
+          const ok = copySyncPreservingGesture(promptText);
+          saveHistoryEntry(promptText, name);
+          showToast(
+            ok
+              ? (queryTruncated ? `内容较长已复制，正在打开 ${destLabel}...` : `已复制任务，正在打开 ${destLabel}...`)
+              : `已尝试复制，正在打开 ${destLabel}...`
+          );
+        } else {
+          showToast(`正在打开 ${destLabel}...`);
+        }
+        if (isAndroid) {
+          triggerIntentSync(intentUrl);
+        } else {
+          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+        }
+      }
+
+      async function runSingleAgent(agent) {
+        const task = wbTasks[agent];
+        const promptText = task.prompt.trim();
+        const name = AI_TARGETS[agent].name;
+        if (!promptText) {
+          showToast(`请先输入 ${name} 的任务内容`);
+          return;
+        }
+        if (!apiConfig[agent].key.trim()) {
+          showToast(`${name} 未配置 API Key，可先填写 Key 或点击「复制并跳 App」`);
+          return;
+        }
+
+        task.status = 'running';
+        task.error = '';
+        task.elapsedMs = null;
+        saveWbTasks();
+        renderWorkbenchTasks();
+
+        const start = performance.now();
+        try {
+          const output = await callAgentAPI(agent, promptText);
+          task.result = output;
+          task.error = '';
+          task.status = 'done';
+          task.elapsedMs = Math.round(performance.now() - start);
+          task.updatedAt = Date.now();
+        } catch (err) {
+          task.status = 'error';
+          task.elapsedMs = Math.round(performance.now() - start);
+          const rawMsg = err && err.message ? err.message : String(err);
+          const isNetwork = /Failed to fetch|NetworkError|Load failed/i.test(rawMsg);
+          task.error = isNetwork
+            ? `网络或跨域（CORS）拦截：${rawMsg}\n建议检查网络、在「API 配置」中填写支持 CORS 的自定义 Base URL，或改用「复制并跳 App」。`
+            : rawMsg;
+          task.updatedAt = Date.now();
+        }
+        saveWbTasks();
+        renderWorkbenchTasks();
+      }
+
+      async function runAllParallel() {
+        const runnable = [];
+        const skippedNoPrompt = [];
+        const skippedNoKey = [];
+
+        AGENT_LIST.forEach(agent => {
+          const name = AI_TARGETS[agent].name;
+          if (!wbTasks[agent].prompt.trim()) {
+            skippedNoPrompt.push(name);
+          } else if (!apiConfig[agent].key.trim()) {
+            skippedNoKey.push(name);
+          } else {
+            runnable.push(agent);
+          }
+        });
+
+        if (runnable.length === 0) {
+          const reasons = [];
+          if (skippedNoPrompt.length) reasons.push(`无任务：${skippedNoPrompt.join('、')}`);
+          if (skippedNoKey.length) reasons.push(`未填 Key：${skippedNoKey.join('、')}`);
+          showToast(`没有可运行的任务（${reasons.join('；')}）`);
+          return;
+        }
+
+        const skipNotes = [];
+        if (skippedNoPrompt.length) skipNotes.push(`跳过无任务：${skippedNoPrompt.join('、')}`);
+        if (skippedNoKey.length) skipNotes.push(`跳过未填 Key：${skippedNoKey.join('、')}`);
+        showToast(`正在并行运行 ${runnable.length} 个任务` + (skipNotes.length ? `（${skipNotes.join('，')}）` : '...'));
+
+        runAllBtn.disabled = true;
+        try {
+          await Promise.allSettled(runnable.map(agent => runSingleAgent(agent)));
+        } finally {
+          runAllBtn.disabled = false;
+        }
+
+        const okCount = runnable.filter(a => wbTasks[a].status === 'done').length;
+        const failCount = runnable.filter(a => wbTasks[a].status === 'error').length;
+        showToast(`并行完成：成功 ${okCount} 个` + (failCount ? `，失败 ${failCount} 个` : ''));
+      }
+
+      function buildExportMarkdown() {
+        const nowStr = new Date().toLocaleString('zh-CN', { hour12: false });
+        const completed = AGENT_LIST.filter(a => ['done', 'approved', 'revise'].includes(wbTasks[a].status)).length;
+        const approved = AGENT_LIST.filter(a => wbTasks[a].status === 'approved').length;
+        const lines = [
+          `# AI 三任务并行验收报告`,
+          `时间：${nowStr}`,
+          `进度：已完成 ${completed}/3 · 已通过 ${approved}/3`,
+          ''
+        ];
+        AGENT_LIST.forEach(agent => {
+          const name = AI_TARGETS[agent].name;
+          const task = wbTasks[agent];
+          const statusLabel = (STATUS_META[task.status] || STATUS_META.idle).label;
+          const elapsed = task.elapsedMs !== null ? ` · 耗时 ${formatElapsed(task.elapsedMs)}` : '';
+          lines.push(`## ${name} [${statusLabel}${elapsed}]`);
+          lines.push(`**任务：** ${task.prompt.trim() || '（未填写）'}`);
+          if (task.status === 'error' && task.error) {
+            lines.push(`**错误：** ${task.error}`);
+          } else if (task.result) {
+            lines.push(`**结果：**\n${task.result}`);
+          } else {
+            lines.push(`**结果：** （暂无）`);
+          }
+          lines.push('');
+        });
+        return lines.join('\n').trim();
+      }
+
+      function renderWorkbenchTasks() {
+        if (!wbTasksContainer) return;
+        wbTasksContainer.innerHTML = '';
+
+        AGENT_LIST.forEach(agent => {
+          const task = wbTasks[agent];
+          const name = AI_TARGETS[agent].name;
+          const meta = STATUS_META[task.status] || STATUS_META.idle;
+          const isRunning = task.status === 'running';
+          const hasResult = task.result.trim().length > 0;
+          const canReview = ['done', 'approved', 'revise'].includes(task.status);
+
+          const isManualCard = wbSubmode === 'manual';
+          const qIdx = (wbQueue.active && isManualCard) ? wbQueue.items.indexOf(agent) : -1;
+          const isQueueActive = qIdx >= 0 && qIdx === wbQueue.index;
+          const isQueueWaiting = qIdx >= 0 && qIdx > wbQueue.index;
+
+          const card = document.createElement('article');
+          card.className = 'task-card' + (isQueueActive ? ' is-queue-active' : (isQueueWaiting ? ' is-queue-waiting' : ''));
+          card.dataset.agent = agent;
+
+          // Header
+          const head = document.createElement('div');
+          head.className = 'task-head';
+
+          const agentTitle = document.createElement('div');
+          agentTitle.className = 'task-agent';
+          const iconSpan = document.createElement('span');
+          iconSpan.className = `task-agent-badge ${agent}`;
+          iconSpan.innerHTML = AGENT_ICONS[agent];
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = name;
+          agentTitle.appendChild(iconSpan);
+          agentTitle.appendChild(nameSpan);
+
+          const headRight = document.createElement('div');
+          headRight.className = 'task-head-right';
+          if (task.elapsedMs !== null) {
+            const elapsedEl = document.createElement('span');
+            elapsedEl.className = 'task-elapsed';
+            elapsedEl.textContent = formatElapsed(task.elapsedMs);
+            headRight.appendChild(elapsedEl);
+          }
+          const badge = document.createElement('span');
+          if (isQueueActive) {
+            badge.className = 'status-badge status-queue-active';
+            badge.textContent = '当前执行中';
+          } else if (isQueueWaiting) {
+            badge.className = 'status-badge status-queue-waiting';
+            badge.textContent = '排队中';
+          } else {
+            badge.className = `status-badge ${meta.cls}`;
+            badge.textContent = meta.label;
+          }
+          headRight.appendChild(badge);
+
+          head.appendChild(agentTitle);
+          head.appendChild(headRight);
+
+          // Prompt textarea
+          const textarea = document.createElement('textarea');
+          textarea.className = 'task-prompt';
+          textarea.placeholder = `输入分配给 ${name} 的任务或提示词…`;
+          textarea.value = task.prompt;
+          textarea.disabled = isRunning;
+          textarea.addEventListener('input', () => {
+            wbTasks[agent].prompt = textarea.value;
+            safeSet(STORAGE_KEYS.wbTasks, wbTasks);
+          });
+
+          // Primary action buttons
+          const actions = document.createElement('div');
+          actions.className = 'task-actions';
+
+          const isManual = wbSubmode === 'manual';
+
+          if (isManual) {
+            const jumpBtn = document.createElement('button');
+            jumpBtn.type = 'button';
+            jumpBtn.className = 'btn-sm primary';
+            jumpBtn.textContent = '复制并跳转';
+            jumpBtn.addEventListener('click', () => launchAgentFallback(agent, task.prompt));
+            actions.appendChild(jumpBtn);
+
+            card.appendChild(head);
+            card.appendChild(textarea);
+            card.appendChild(actions);
+
+            // Editable result box for manual zero-key mode
+            const replyBlock = document.createElement('div');
+            replyBlock.className = 'reply-block';
+
+            const replyHead = document.createElement('div');
+            replyHead.className = 'reply-head';
+
+            const replyLabel = document.createElement('span');
+            replyLabel.className = 'reply-label';
+            replyLabel.textContent = '回填结果';
+
+            const pasteBtn = document.createElement('button');
+            pasteBtn.type = 'button';
+            pasteBtn.className = 'btn-sm';
+            pasteBtn.textContent = '从剪贴板粘贴';
+
+            const replyTextarea = document.createElement('textarea');
+            replyTextarea.id = `reply-${agent}`;
+            replyTextarea.className = 'reply-textarea';
+            replyTextarea.placeholder = `将 ${name} 的回复粘贴到这里，将自动标为「已完成」…`;
+            replyTextarea.value = task.result;
+
+            const reviewBar = document.createElement('div');
+            reviewBar.className = 'review-bar';
+
+            function syncManualCardStatus() {
+              const nonEmpty = replyTextarea.value.trim().length > 0;
+              task.result = replyTextarea.value;
+              if (nonEmpty) {
+                if (task.status === 'idle' || task.status === 'error') {
+                  task.status = 'done';
+                  task.error = '';
+                }
+                task.updatedAt = Date.now();
+              } else {
+                task.status = 'idle';
+                task.error = '';
+                task.elapsedMs = null;
+              }
+              if (!isQueueActive && !isQueueWaiting) {
+                const nextMeta = STATUS_META[task.status] || STATUS_META.idle;
+                badge.className = `status-badge ${nextMeta.cls}`;
+                badge.textContent = nextMeta.label;
+              }
+              reviewBar.classList.toggle('hidden', !nonEmpty);
+              saveWbTasks();
+            }
+
+            replyTextarea.addEventListener('input', syncManualCardStatus);
+
+            pasteBtn.addEventListener('click', async () => {
+              if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+                try {
+                  const clipText = await navigator.clipboard.readText();
+                  if (!clipText || !clipText.trim()) {
+                    showToast('剪贴板当前为空');
+                    return;
+                  }
+                  replyTextarea.value = clipText;
+                  syncManualCardStatus();
+                  showToast(`已粘贴 ${name} 的回复`);
+                  return;
+                } catch (err) {
+                  // Blocked by browser permissions or iframe policy; fall back to focus
+                }
+              }
+              replyTextarea.focus();
+              showToast('浏览器限制自动读取剪贴板，请长按输入框手动粘贴');
+            });
+
+            replyHead.appendChild(replyLabel);
+            replyHead.appendChild(pasteBtn);
+            replyBlock.appendChild(replyHead);
+            replyBlock.appendChild(replyTextarea);
+            card.appendChild(replyBlock);
+
+            // Review buttons for manual mode
+            const approveBtn = document.createElement('button');
+            approveBtn.type = 'button';
+            approveBtn.className = 'btn-sm approve' + (task.status === 'approved' ? ' active' : '');
+            approveBtn.textContent = task.status === 'approved' ? '已通过' : '通过';
+            approveBtn.addEventListener('click', () => {
+              if (!task.result.trim()) return;
+              task.status = task.status === 'approved' ? 'done' : 'approved';
+              saveWbTasks();
+              renderWorkbenchTasks();
+            });
+
+            const reviseBtn = document.createElement('button');
+            reviseBtn.type = 'button';
+            reviseBtn.className = 'btn-sm revise' + (task.status === 'revise' ? ' active' : '');
+            reviseBtn.textContent = '标为待修改';
+            reviseBtn.addEventListener('click', () => {
+              if (!task.result.trim()) return;
+              task.status = task.status === 'revise' ? 'done' : 'revise';
+              saveWbTasks();
+              renderWorkbenchTasks();
+            });
+
+            const clearResBtn = document.createElement('button');
+            clearResBtn.type = 'button';
+            clearResBtn.className = 'btn-sm';
+            clearResBtn.textContent = '清空结果';
+            clearResBtn.addEventListener('click', () => {
+              task.result = '';
+              task.status = 'idle';
+              task.error = '';
+              task.elapsedMs = null;
+              saveWbTasks();
+              renderWorkbenchTasks();
+              showToast(`已清空 ${name} 的结果`);
+            });
+
+            const copyResBtn = document.createElement('button');
+            copyResBtn.type = 'button';
+            copyResBtn.className = 'btn-sm';
+            copyResBtn.textContent = '复制结果';
+            copyResBtn.addEventListener('click', async () => {
+              const ok = await copyToClipboard(task.result);
+              showToast(ok ? `已复制 ${name} 的结果` : '复制失败，请手动选中复制');
+            });
+
+            reviewBar.appendChild(approveBtn);
+            reviewBar.appendChild(reviseBtn);
+            reviewBar.appendChild(clearResBtn);
+            reviewBar.appendChild(copyResBtn);
+            reviewBar.classList.toggle('hidden', !hasResult);
+            card.appendChild(reviewBar);
+          } else {
+            const runBtn = document.createElement('button');
+            runBtn.type = 'button';
+            runBtn.className = 'btn-sm primary';
+            runBtn.disabled = isRunning;
+            runBtn.textContent = isRunning ? '运行中…' : '单独运行';
+            runBtn.addEventListener('click', () => runSingleAgent(agent));
+
+            const jumpBtn = document.createElement('button');
+            jumpBtn.type = 'button';
+            jumpBtn.className = 'btn-sm';
+            jumpBtn.textContent = isAndroid ? '复制并跳 App' : '复制并跳网页';
+            jumpBtn.addEventListener('click', () => launchAgentFallback(agent, task.prompt));
+
+            actions.appendChild(runBtn);
+            actions.appendChild(jumpBtn);
+
+            card.appendChild(head);
+            card.appendChild(textarea);
+            card.appendChild(actions);
+
+            // Result / error area
+            if (task.status === 'error' && task.error) {
+              const errBox = document.createElement('div');
+              errBox.className = 'result-box is-error';
+              errBox.textContent = task.error;
+              card.appendChild(errBox);
+
+              const retryBar = document.createElement('div');
+              retryBar.className = 'review-bar';
+              const retryBtn = document.createElement('button');
+              retryBtn.type = 'button';
+              retryBtn.className = 'btn-sm';
+              retryBtn.textContent = '重跑';
+              retryBtn.addEventListener('click', () => runSingleAgent(agent));
+              retryBar.appendChild(retryBtn);
+              card.appendChild(retryBar);
+            } else if (hasResult) {
+              const resBox = document.createElement('div');
+              resBox.className = 'result-box';
+              resBox.textContent = task.result;
+              card.appendChild(resBox);
+            }
+
+            // Review buttons for completed results
+            if (canReview) {
+              const reviewBar = document.createElement('div');
+              reviewBar.className = 'review-bar';
+
+              const approveBtn = document.createElement('button');
+              approveBtn.type = 'button';
+              approveBtn.className = 'btn-sm approve' + (task.status === 'approved' ? ' active' : '');
+              approveBtn.textContent = task.status === 'approved' ? '已通过' : '通过';
+              approveBtn.addEventListener('click', () => {
+                task.status = task.status === 'approved' ? 'done' : 'approved';
+                saveWbTasks();
+                renderWorkbenchTasks();
+              });
+
+              const reviseBtn = document.createElement('button');
+              reviseBtn.type = 'button';
+              reviseBtn.className = 'btn-sm revise' + (task.status === 'revise' ? ' active' : '');
+              reviseBtn.textContent = '标为待修改';
+              reviseBtn.addEventListener('click', () => {
+                task.status = task.status === 'revise' ? 'done' : 'revise';
+                saveWbTasks();
+                renderWorkbenchTasks();
+              });
+
+              const rerunBtn = document.createElement('button');
+              rerunBtn.type = 'button';
+              rerunBtn.className = 'btn-sm';
+              rerunBtn.textContent = '重跑';
+              rerunBtn.addEventListener('click', () => runSingleAgent(agent));
+
+              const copyResBtn = document.createElement('button');
+              copyResBtn.type = 'button';
+              copyResBtn.className = 'btn-sm';
+              copyResBtn.textContent = '复制结果';
+              copyResBtn.addEventListener('click', async () => {
+                const ok = await copyToClipboard(task.result);
+                showToast(ok ? `已复制 ${name} 的结果` : '复制失败，请手动选中复制');
+              });
+
+              reviewBar.appendChild(approveBtn);
+              reviewBar.appendChild(reviseBtn);
+              reviewBar.appendChild(rerunBtn);
+              reviewBar.appendChild(copyResBtn);
+              card.appendChild(reviewBar);
+            }
+          }
+
+          wbTasksContainer.appendChild(card);
+        });
+      }
+
+      if (runAllBtn) {
+        runAllBtn.addEventListener('click', runAllParallel);
+      }
+
+      if (exportReportBtn) {
+        exportReportBtn.addEventListener('click', async () => {
+          const md = buildExportMarkdown();
+          const ok = await copyToClipboard(md);
+          showToast(ok ? '已复制汇总验收报告（Markdown）' : '复制失败，请手动复制');
+        });
+      }
+
+      function finishQueueRound() {
+        wbQueue.active = false;
+        wbQueue.items = [];
+        wbQueue.index = 0;
+        wbQueue.finishedHighlight = true;
+        saveQueue();
+        renderWorkbenchTasks();
+        showToast('本轮已全部回填完成，可点击「一键汇总导出」');
+      }
+
+      function advanceQueueToNext() {
+        if (!wbQueue.active) return;
+        const nextIndex = wbQueue.index + 1;
+        if (nextIndex >= wbQueue.items.length) {
+          finishQueueRound();
+          return;
+        }
+        wbQueue.index = nextIndex;
+        saveQueue();
+        renderWorkbenchTasks();
+        const nextAgent = wbQueue.items[nextIndex];
+        launchAgentFallback(nextAgent, wbTasks[nextAgent].prompt);
+      }
+
+      function startManualQueue() {
+        const queued = AGENT_LIST.filter(a => wbTasks[a].prompt.trim().length > 0);
+        if (queued.length === 0) {
+          showToast('请先在至少一张任务卡片中输入提示词');
+          return;
+        }
+        wbQueue = {
+          active: true,
+          items: queued,
+          index: 0,
+          finishedHighlight: false
+        };
+        saveQueue();
+        renderWorkbenchTasks();
+        const firstAgent = queued[0];
+        launchAgentFallback(firstAgent, wbTasks[firstAgent].prompt);
+      }
+
+      if (manualRunAllBtn) {
+        manualRunAllBtn.addEventListener('click', startManualQueue);
+      }
+
+      if (syncPromptBtn) {
+        syncPromptBtn.addEventListener('click', () => {
+          const sourceAgent = AGENT_LIST.find(a => wbTasks[a].prompt.trim().length > 0);
+          if (!sourceAgent) {
+            showToast('请先在任意一张卡片中输入提示词');
+            return;
+          }
+          const sharedPrompt = wbTasks[sourceAgent].prompt;
+          AGENT_LIST.forEach(a => {
+            wbTasks[a].prompt = sharedPrompt;
+          });
+          saveWbTasks();
+          renderWorkbenchTasks();
+          showToast(`已将 ${AI_TARGETS[sourceAgent].name} 的题目同步到三家`);
+        });
+      }
+
+      if (queueNextBtn) {
+        queueNextBtn.addEventListener('click', async () => {
+          if (!wbQueue.active || wbQueue.index >= wbQueue.items.length) return;
+          const currentAgent = wbQueue.items[wbQueue.index];
+          const task = wbTasks[currentAgent];
+          const name = AI_TARGETS[currentAgent].name;
+          let filled = false;
+
+          if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+            try {
+              const clipText = await navigator.clipboard.readText();
+              if (clipText && clipText.trim()) {
+                task.result = clipText;
+                task.status = 'done';
+                task.error = '';
+                task.updatedAt = Date.now();
+                filled = true;
+              }
+            } catch (err) {
+              // Permission denied or blocked
+            }
+          }
+
+          if (!filled && task.result.trim()) {
+            // User already pasted manually into the card box
+            if (task.status === 'idle' || task.status === 'error') {
+              task.status = 'done';
+            }
+            filled = true;
+          }
+
+          if (!filled) {
+            const box = document.getElementById(`reply-${currentAgent}`);
+            if (box) {
+              box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              box.focus();
+            }
+            showToast(`未能自动读取剪贴板，请长按粘贴 ${name} 的结果`);
+            return;
+          }
+
+          saveWbTasks();
+          await advanceQueueToNext();
+        });
+      }
+
+      if (queueSkipBtn) {
+        queueSkipBtn.addEventListener('click', async () => {
+          if (!wbQueue.active) return;
+          const skipped = AI_TARGETS[wbQueue.items[wbQueue.index]].name;
+          showToast(`已跳过 ${skipped}`);
+          await advanceQueueToNext();
+        });
+      }
+
+      if (queueEndBtn) {
+        queueEndBtn.addEventListener('click', () => {
+          wbQueue.active = false;
+          wbQueue.items = [];
+          wbQueue.index = 0;
+          saveQueue();
+          renderWorkbenchTasks();
+          showToast('已结束接力队列');
+        });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && wbQueue.active && wbSubmode === 'manual') {
+          renderQueueBanner();
+          renderWorkbenchTasks();
+        }
+      });
+
+      if (resetTasksBtn) {
+        resetTasksBtn.addEventListener('click', () => {
+          openConfirmModal(
+            wbSubmode === 'manual' ? '确认重置本轮？' : '确认重置所有并行任务？',
+            '将清空三张任务卡片的输入、队列进度、运行结果与验收状态（API 配置会保留）。',
+            () => {
+              AGENT_LIST.forEach(agent => {
+                wbTasks[agent] = { ...DEFAULT_WB_TASKS[agent] };
+              });
+              wbQueue = { active: false, items: [], index: 0, finishedHighlight: false };
+              saveQueue();
+              saveWbTasks();
+              renderWorkbenchTasks();
+              showToast('已重置本轮任务');
+            }
+          );
+        });
+      }
+
+      updateApiSummary();
+      updateWbProgress();
+      switchWbSubmode(wbSubmode);
+      const savedMode = safeGet(STORAGE_KEYS.activeMode, 'launcher');
+      switchMode(savedMode);
 
       // Initialize draft & render
       const savedDraft = safeGet(STORAGE_KEYS.draft, '');
