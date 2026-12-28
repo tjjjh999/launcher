@@ -41,3 +41,4 @@
   - 可分别或一键并行运行三路任务（`Promise.allSettled`），对结果标记「通过 / 待修改 / 重跑 / 复制结果」，并一键导出 Markdown 汇总验收报告；无 Key 或遇到跨域限制时可随时「复制并跳 App」。
 - 更新代码后，免 Key 手动验收新增 **「全部运行」顺次接力队列**（附「同题同步三家」与「重置本轮」）：自动按序复制并唤起各 App，切回本页后顶部吸顶引导栏可一键「粘贴结果并跳下一个 / 完成本轮」，并高亮「一键汇总导出」Markdown 报告。
 - 更新代码后，本版（v8）已修复 Android `intent://` 同步手势激活问题（不再 `await` 剪贴板后再跳转，并补齐 `action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;`），将 `sw.js` 中的 `CACHE_NAME` 升级为 `ai-launcher-pwa-v8`，重新部署后手机端下次联网打开会自动更新缓存。
+- 本版（v9）新增 Windows 桌面端识别与响应式布局：窄屏使用单列、桌面宽屏使用更宽的内容区和模板网格，并允许 PWA 窗口以桌面适配模式运行。Edge 或 Chrome 安装后可在 Windows「开始」菜单或桌面中独立启动。

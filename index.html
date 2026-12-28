@@ -116,6 +116,43 @@
       padding: max(16px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
     }
 
+    @media (min-width: 760px) {
+      body {
+        padding: 32px 40px 48px;
+      }
+
+      .app {
+        max-width: 980px;
+      }
+
+      .composer {
+        padding: 20px;
+      }
+
+      .launch-card {
+        min-height: 112px;
+        padding: 20px 12px 18px;
+      }
+
+      .template-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1180px) {
+      body {
+        padding-inline: 56px;
+      }
+
+      .app {
+        max-width: 1120px;
+      }
+
+      .template-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
     .app {
       width: 100%;
       max-width: 580px;
@@ -1649,7 +1686,7 @@
         </svg>
       </div>
       <div class="header-text">
-        <h1>AI 三合一快捷启动台<span class="version-pill">v8</span></h1>
+        <h1>AI 三合一快捷启动台<span class="version-pill">v9</span></h1>
         <p>写一次提示词，一键复制到剪贴板并直达 AI</p>
       </div>
       <button type="button" class="btn-install hidden" id="installAppBtn" aria-label="安装为独立应用">
@@ -1798,6 +1835,7 @@
         <ol>
           <li><strong>免费托管（约 1 分钟）：</strong>将下载的 PWA 压缩包解压，直接拖到 <strong>Netlify Drop</strong>（app.netlify.com/drop），或上传到 <strong>GitHub Pages</strong> 公开仓库根目录开启 Pages，获得独立 HTTPS 链接。</li>
           <li><strong>Android 安装：</strong>用 Chrome 打开该 HTTPS 链接，点击右上角 <strong>「安装应用」</strong> 按钮（或浏览器菜单 <code>⋮</code> →「安装应用」/「添加到主屏幕」）。</li>
+          <li><strong>Windows 安装：</strong>用 Edge 或 Chrome 打开该 HTTPS 链接，点击地址栏右侧的「应用可用」或浏览器菜单中的「将此页面作为应用安装」；窗口会自动适配桌面尺寸，亦可随时调整。</li>
           <li><strong>iPhone 安装：</strong>Safari 打开后点底部分享按钮 →「添加到主屏幕」。</li>
           <li>全部模板、历史与收藏仅存于本机 <code>localStorage</code>，部署后支持离线打开。</li>
           <li><strong>无法跳转本地 App 排查：</strong>请在 <strong>Android Chrome 或已安装的独立 PWA</strong> 中测试（Gemini 内置预览 WebView 会拦截 <code>intent://</code>）。若为荣耀 MagicOS 等系统，请确认已允许 Chrome「关联启动 / 打开外部应用」。</li>
@@ -2180,7 +2218,10 @@
       const fallbackOfficialToggle = document.getElementById('fallbackOfficialToggle');
       const launchCards = document.querySelectorAll('.launch-card');
 
-      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      const userAgent = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(userAgent);
+      const isWindows = /Windows/i.test(userAgent);
+      const isDesktop = isWindows || /Macintosh|Linux/i.test(userAgent);
       const savedFallback = safeGet(STORAGE_KEYS.fallbackOfficial, false);
       let fallbackToOfficial = typeof savedFallback === 'boolean' ? savedFallback : false;
       if (fallbackOfficialToggle) {
@@ -2466,6 +2507,8 @@
 
         if (isAndroid) {
           launchHint.textContent = fallbackToOfficial ? '未装回退官网' : '未装回退网页';
+        } else if (isWindows) {
+          launchHint.textContent = fallbackToOfficial ? 'Windows 打开官网' : (hasText ? '复制并开网页' : '打开网页版');
         } else {
           launchHint.textContent = fallbackToOfficial ? '打开官网' : (hasText ? '复制并开网页' : '打开网页版');
         }
@@ -2474,6 +2517,8 @@
           if (sub) {
             if (isAndroid) {
               sub.textContent = fallbackToOfficial ? 'App·未装跳官网' : 'App·未装跳网页';
+            } else if (isWindows) {
+              sub.textContent = fallbackToOfficial ? 'Windows·打开官网' : (hasText ? 'Windows·复制并开网页' : 'Windows·打开网页');
             } else {
               sub.textContent = fallbackToOfficial ? '打开官网' : (hasText ? '复制并开网页' : '打开网页');
             }
@@ -2484,6 +2529,10 @@
             launchNote.textContent = fallbackToOfficial
               ? '当前：优先唤起原生 App，若未安装则跳官网介绍页；提示词会自动复制到剪贴板，若 App 忽略预填直接粘贴即可。'
               : '当前：优先唤起原生 App，若未安装则跳网页对话版；提示词会自动复制到剪贴板，若 App 忽略预填直接粘贴即可。';
+          } else if (isWindows) {
+            launchNote.textContent = fallbackToOfficial
+              ? '当前为 Windows 设备，点击将打开对应 AI 官网介绍页，并自动复制提示词；窗口布局已适配桌面与窄屏。'
+              : '当前为 Windows 设备，点击将打开对应网页对话版，并自动复制提示词；窗口布局已适配桌面与窄屏。';
           } else {
             launchNote.textContent = fallbackToOfficial
               ? '当前为非 Android 设备，点击将打开对应 AI 官网介绍页（并自动复制提示词）。在 Android 上会优先唤起原生 App。'
