@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="AI 启动台" />
+  <meta name="description" content="一次输入提示词，一键复制到剪贴板并快速打开 ChatGPT、Grok 或 Gemini。" />
+  <title>AI 三合一快捷启动台</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #eff1f5;
+      --surface-hover: #e7eaf0;
+      --text: #14171f;
+      --text-secondary: #5c6473;
+      --text-muted: #848d9c;
+      --border: #e3e6ed;
+      --border-strong: #cfd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --star: #d97706;
+      --star-soft: #fffbeb;
+      --toast-bg: #181c24;
+      --toast-text: #f8fafc;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
+
+      --chatgpt-bg: #ecfdf5;
+      --chatgpt-border: #a7f3d0;
+      --chatgpt-accent: #059669;
+      --chatgpt-ink: #065f46;
+
+      --grok-bg: #f4f4f5;
+      --grok-border: #d4d4d8;
+      --grok-accent: #18181b;
+      --grok-ink: #18181b;
+
+      --gemini-bg: #eef2ff;
+      --gemini-border: #c7d2fe;
+      --gemini-accent: #4f46e5;
+      --gemini-ink: #3730a3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1014;
+        --surface: #171a21;
+        --surface-subtle: #1f242e;
+        --surface-hover: #272d39;
+        --text: #f1f4f9;
+        --text-secondary: #a2abbc;
+        --text-muted: #70798c;
+        --border: #262c38;
+        --border-strong: #353d4d;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.16);
+        --accent-text: #93c5fd;
+        --danger: #f87171;
+        --danger-soft: rgba(239, 68, 68, 0.16);
+        --star: #fbbf24;
+        --star-soft: rgba(245, 158, 11, 0.16);
+        --toast-bg: #f1f4f9;
+        --toast-text: #111318;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55);
+
+        --chatgpt-bg: rgba(16, 185, 129, 0.12);
+        --chatgpt-border: rgba(16, 185, 129, 0.32);
+        --chatgpt-accent: #34d399;
+        --chatgpt-ink: #6ee7b7;
+
+        --grok-bg: rgba(255, 255, 255, 0.06);
+        --grok-border: rgba(255, 255, 255, 0.18);
+        --grok-accent: #f4f4f5;
+        --grok-ink: #f4f4f5;
+
+        --gemini-bg: rgba(99, 102, 241, 0.14);
+        --gemini-border: rgba(129, 140, 248, 0.34);
+        --gemini-accent: #818cf8;
+        --gemini-ink: #c7d2fe;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 2px 2px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--text);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-text h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .header-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-text p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .btn-install {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--text);
+      color: var(--bg);
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-install:hover {
+      opacity: 0.9;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Composer */
+    .composer {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .composer:focus-within {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .composer-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .composer-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .char-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prompt-input {
+      width: 100%;
+      min-height: 118px;
+      max-height: 300px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px 13px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.55;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .prompt-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .prompt-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .composer-left-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .btn-ghost.starred {
+      color: var(--star);
+      background: var(--star-soft);
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn-copy:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    /* Launch Grid */
+    .launch-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .launch-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .launch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .launch-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 16px 8px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      min-height: 112px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .launch-card[data-ai="chatgpt"] {
+      background: var(--chatgpt-bg);
+      border-color: var(--chatgpt-border);
+    }
+    .launch-card[data-ai="chatgpt"] .launch-icon {
+      background: var(--chatgpt-accent);
+      color: #ffffff;
+    }
+    .launch-card[data-ai="chatgpt"] .launch-sub {
+      color: var(--chatgpt-ink);
+    }
+
+    .launch-card[data-ai="grok"] {
+      background: var(--grok-bg);
+      border-color: var(--grok-border);
+    }
+    .launch-card[data-ai="grok"] .launch-icon {
+      background: var(--grok-accent);
+      color: var(--bg);
+    }
+    .launch-card[data-ai="grok"] .launch-sub {
+      color: var(--grok-ink);
+    }
+
+    .launch-card[data-ai="gemini"] {
+      background: var(--gemini-bg);
+      border-color: var(--gemini-border);
+    }
+    .launch-card[data-ai="gemini"] .launch-icon {
+      background: var(--gemini-accent);
+      color: #ffffff;
+    }
+    .launch-card[data-ai="gemini"] .launch-sub {
+      color: var(--gemini-ink);
+    }
+
+    .launch-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .launch-card:active {
+      transform: scale(0.96);
+    }
+
+    .launch-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .launch-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .launch-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.2;
+      opacity: 0.9;
+    }
+
+    /* Collapsible Home Screen Tip */
+    .tip-details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .tip-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .tip-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .tip-summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tip-chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+    }
+
+    .tip-details[open] .tip-chevron {
+      transform: rotate(180deg);
+    }
+
+    .tip-body {
+      padding: 0 14px 13px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .tip-body ol {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    .tip-body li {
+      margin-bottom: 5px;
+    }
+
+    .pwa-status {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pwa-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .pwa-dot.ready {
+      background: var(--chatgpt-accent);
+    }
+
+    /* Tabs Panel */
+    .library-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      height: 36px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn.active .tab-badge {
+      color: var(--text-secondary);
+    }
+
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .panel-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .btn-add:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-danger-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--danger);
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-soft);
+    }
+
+    /* Item Lists */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 400px) {
+      .template-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .item-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .item-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .item-main {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .item-preview {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: auto;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .icon-btn.starred {
+      color: var(--star);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: 13px;
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      margin-bottom: 3px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 100;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      animation: toastIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .toast-action {
+      color: #60a5fa;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .toast-action {
+        color: #2563eb;
+      }
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      z-index: 90;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: modalIn 0.18s ease-out;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn-danger {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-cancel {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.5l2.35 6.45L20.8 11.3l-6.45 2.35L12 20.1l-2.35-6.45L3.2 11.3l6.45-2.35L12 2.5z" />
+        </svg>
+      </div>
+      <div class="header-text">
+        <h1>AI 三合一快捷启动台</h1>
+        <p>写一次提示词，一键复制到剪贴板并直达 AI</p>
+      </div>
+      <button type="button" class="btn-install hidden" id="installAppBtn" aria-label="安装为独立应用">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        安装应用
+      </button>
+    </header>
+
+    <!-- Prompt Composer -->
+    <section class="card composer" aria-label="提示词输入区">
+      <div class="composer-label-row">
+        <label class="composer-label" for="promptInput">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          提示词编辑区
+        </label>
+        <span class="char-count" id="charCount">0 字</span>
+      </div>
+
+      <textarea
+        id="promptInput"
+        class="prompt-input"
+        placeholder="在这里输入或粘贴提示词… 点击下方模板可快速插入"
+        rows="4"
+      ></textarea>
+
+      <div class="composer-actions">
+        <div class="composer-left-actions">
+          <button type="button" class="btn-ghost" id="clearBtn" disabled aria-label="清空输入内容">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 14H6L5 6" />
+            </svg>
+            清空
+          </button>
+          <button type="button" class="btn-ghost" id="favBtn" disabled aria-label="收藏当前提示词">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="favBtnIcon" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span id="favBtnText">收藏</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-copy" id="copyOnlyBtn" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          仅复制
+        </button>
+      </div>
+    </section>
+
+    <!-- Launch Buttons -->
+    <section class="launch-section" aria-label="选择 AI 启动">
+      <div class="section-head">
+        <span class="section-title">快速启动</span>
+        <span class="launch-hint" id="launchHint">留空则直接打开网页</span>
+      </div>
+
+      <div class="launch-grid">
+        <button type="button" class="launch-card" data-ai="chatgpt" data-name="ChatGPT" data-url="https://chatgpt.com/">
+          <span class="launch-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              <path d="M8 10h.01M12 10h.01M16 10h.01" />
+            </svg>
+          </span>
+          <span class="launch-name">ChatGPT</span>
+          <span class="launch-sub" data-role="sub">直接打开</span>
+        </button>
+
+        <button type="button" class="launch-card" data-ai="grok" data-name="Grok" data-url="https://grok.com/">
+          <span class="launch-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </span>
+          <span class="launch-name">Grok</span>
+          <span class="launch-sub" data-role="sub">直接打开</span>
+        </button>
+
+        <button type="button" class="launch-card" data-ai="gemini" data-name="Gemini" data-url="https://gemini.google.com/">
+          <span class="launch-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.5l2.35 6.45L20.8 11.3l-6.45 2.35L12 20.1l-2.35-6.45L3.2 11.3l6.45-2.35L12 2.5z" />
+            </svg>
+          </span>
+          <span class="launch-name">Gemini</span>
+          <span class="launch-sub" data-role="sub">直接打开</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Collapsible Home Screen Hint -->
+    <details class="tip-details">
+      <summary class="tip-summary">
+        <span class="tip-summary-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+            <line x1="12" y1="18" x2="12.01" y2="18" />
+          </svg>
+          安装为独立 PWA 应用（离线可用）
+        </span>
+        <svg class="tip-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </summary>
+      <div class="tip-body">
+        <ol>
+          <li><strong>免费托管（约 1 分钟）：</strong>将下载的 PWA 压缩包解压，直接拖到 <strong>Netlify Drop</strong>（app.netlify.com/drop），或上传到 <strong>GitHub Pages</strong> 公开仓库根目录开启 Pages，获得独立 HTTPS 链接。</li>
+          <li><strong>Android 安装：</strong>用 Chrome 打开该 HTTPS 链接，点击右上角 <strong>「安装应用」</strong> 按钮（或浏览器菜单 <code>⋮</code> →「安装应用」/「添加到主屏幕」）。</li>
+          <li><strong>iPhone 安装：</strong>Safari 打开后点底部分享按钮 →「添加到主屏幕」。</li>
+          <li>全部模板、历史与收藏仅存于本机 <code>localStorage</code>，部署后支持离线打开。</li>
+        </ol>
+        <div class="pwa-status" id="pwaStatus">
+          <span class="pwa-dot" id="pwaDot"></span>
+          <span id="pwaStatusText">当前为单文件预览模式；部署独立包后可启用离线缓存与安装。</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- Templates / History / Favorites -->
+    <section class="card library-card" aria-label="模板与记录">
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="templates">
+          常用模板 <span class="tab-badge" id="templatesCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="history">
+          历史 <span class="tab-badge" id="historyCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="favorites">
+          收藏 <span class="tab-badge" id="favoritesCount">0</span>
+        </button>
+      </div>
+
+      <!-- Templates Panel -->
+      <div id="panel-templates" role="tabpanel">
+        <div class="panel-toolbar" style="margin-bottom: 10px;">
+          <span class="panel-hint">轻点插入到编辑区</span>
+          <button type="button" class="btn-add" id="addTemplateBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            新增模板
+          </button>
+        </div>
+        <div id="templatesList" class="template-grid"></div>
+      </div>
+
+      <!-- History Panel -->
+      <div id="panel-history" role="tabpanel" class="hidden">
+        <div class="panel-toolbar" style="margin-bottom: 10px;">
+          <span class="panel-hint">复制或启动后自动记录（最多 30 条）</span>
+          <button type="button" class="btn-danger-ghost hidden" id="clearHistoryBtn">
+            清空历史
+          </button>
+        </div>
+        <div id="historyList" class="item-list"></div>
+      </div>
+
+      <!-- Favorites Panel -->
+      <div id="panel-favorites" role="tabpanel" class="hidden">
+        <div class="panel-toolbar" style="margin-bottom: 10px;">
+          <span class="panel-hint">点编辑区「收藏」或历史星标保存</span>
+        </div>
+        <div id="favoritesList" class="item-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Template Editor Modal -->
+  <div class="modal-backdrop hidden" id="templateModal" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="templateModalTitle">新增模板</h2>
+        <button type="button" class="icon-btn" id="closeTemplateModal" aria-label="关闭弹窗">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="field">
+        <label for="tplTitleInput">模板名称</label>
+        <input type="text" id="tplTitleInput" maxlength="24" placeholder="例如：写周报、解释代码" />
+      </div>
+      <div class="field">
+        <label for="tplContentInput">提示词内容</label>
+        <textarea id="tplContentInput" placeholder="输入可复用的提示词开头或完整指令…"></textarea>
+        <div class="field-error" id="tplError"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelTemplateBtn">取消</button>
+        <button type="button" class="btn-primary" id="saveTemplateBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmModalTitle">确认清空历史？</h2>
+      </div>
+      <p class="modal-desc" id="confirmModalDesc">将移除所有本地历史记录，已收藏的提示词和自定义模板会保留。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="confirmCancelBtn">取消</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        templates: 'ai_launcher_templates_v1',
+        history: 'ai_launcher_history_v1',
+        favorites: 'ai_launcher_favorites_v1',
+        draft: 'ai_launcher_draft_v1'
+      };
+
+      const MAX_HISTORY = 30;
+
+      const DEFAULT_TEMPLATES = [
+        {
+          id: 'tpl_summary',
+          title: '总结要点',
+          content: '请用简洁清晰的中文总结以下内容的核心要点，分条列出关键信息与结论：\n\n'
+        },
+        {
+          id: 'tpl_polish',
+          title: '润色表达',
+          content: '请润色以下文字，使其表达更自然、专业、简洁，同时保留原意；如有语病请顺便修正：\n\n'
+        },
+        {
+          id: 'tpl_translate',
+          title: '翻译成英文',
+          content: '请将以下内容翻译成自然地道的英文，保留原有语气与专业术语：\n\n'
+        },
+        {
+          id: 'tpl_debug',
+          title: '帮我排查问题',
+          content: '我遇到了以下问题，请帮我分析可能的原因，并按可能性从高到低给出具体的排查和解决步骤：\n\n'
+        }
+      ];
+
+      // Safe localStorage wrapper with in-memory fallback
+      const memoryStore = {};
+      function safeGet(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (raw === null) return fallback;
+          return JSON.parse(raw);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
+        }
+      }
+
+      function safeSet(key, value) {
+        memoryStore[key] = value;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Storage unavailable or quota exceeded; memoryStore keeps current session working
+        }
+      }
+
+      function makeId(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // App state
+      let state = {
+        templates: safeGet(STORAGE_KEYS.templates, null),
+        history: safeGet(STORAGE_KEYS.history, []),
+        favorites: safeGet(STORAGE_KEYS.favorites, []),
+        activeTab: 'templates',
+        editingTemplateId: null,
+        pendingConfirmAction: null
+      };
+
+      if (!Array.isArray(state.templates)) {
+        state.templates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
+        safeSet(STORAGE_KEYS.templates, state.templates);
+      }
+      if (!Array.isArray(state.history)) state.history = [];
+      if (!Array.isArray(state.favorites)) state.favorites = [];
+
+      // DOM refs
+      const promptInput = document.getElementById('promptInput');
+      const charCount = document.getElementById('charCount');
+      const clearBtn = document.getElementById('clearBtn');
+      const favBtn = document.getElementById('favBtn');
+      const favBtnIcon = document.getElementById('favBtnIcon');
+      const favBtnText = document.getElementById('favBtnText');
+      const copyOnlyBtn = document.getElementById('copyOnlyBtn');
+      const launchHint = document.getElementById('launchHint');
+      const launchCards = document.querySelectorAll('.launch-card');
+
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const templatesCount = document.getElementById('templatesCount');
+      const historyCount = document.getElementById('historyCount');
+      const favoritesCount = document.getElementById('favoritesCount');
+      const templatesList = document.getElementById('templatesList');
+      const historyList = document.getElementById('historyList');
+      const favoritesList = document.getElementById('favoritesList');
+      const addTemplateBtn = document.getElementById('addTemplateBtn');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+      const toastContainer = document.getElementById('toastContainer');
+
+      const templateModal = document.getElementById('templateModal');
+      const templateModalTitle = document.getElementById('templateModalTitle');
+      const tplTitleInput = document.getElementById('tplTitleInput');
+      const tplContentInput = document.getElementById('tplContentInput');
+      const tplError = document.getElementById('tplError');
+      const closeTemplateModal = document.getElementById('closeTemplateModal');
+      const cancelTemplateBtn = document.getElementById('cancelTemplateBtn');
+      const saveTemplateBtn = document.getElementById('saveTemplateBtn');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmModalTitle = document.getElementById('confirmModalTitle');
+      const confirmModalDesc = document.getElementById('confirmModalDesc');
+      const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+      const confirmOkBtn = document.getElementById('confirmOkBtn');
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(message, actionLabel, onAction) {
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        toastContainer.innerHTML = '';
+
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+
+        const span = document.createElement('span');
+        span.textContent = message;
+        toast.appendChild(span);
+
+        if (actionLabel && typeof onAction === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-action';
+          btn.textContent = actionLabel;
+          btn.addEventListener('click', () => {
+            onAction();
+            toastContainer.innerHTML = '';
+            if (toastTimer) clearTimeout(toastTimer);
+          });
+          toast.appendChild(btn);
+        }
+
+        toastContainer.appendChild(toast);
+        toastTimer = setTimeout(() => {
+          toastContainer.innerHTML = '';
+          toastTimer = null;
+        }, actionLabel ? 4200 : 2600);
+      }
+
+      // Clipboard helper with execCommand fallback
+      async function copyToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (err) {
+            // Fall through to legacy fallback
+          }
+        }
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.top = '-9999px';
+          temp.style.left = '-9999px';
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          temp.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(temp);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      // Date formatting
+      function formatTime(ts) {
+        try {
+          const d = new Date(ts);
+          const now = new Date();
+          const sameDay =
+            d.getFullYear() === now.getFullYear() &&
+            d.getMonth() === now.getMonth() &&
+            d.getDate() === now.getDate();
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          if (sameDay) return `今天 ${hh}:${mm}`;
+          const mo = d.getMonth() + 1;
+          const da = d.getDate();
+          return `${mo}/${da} ${hh}:${mm}`;
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function isFavorited(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return false;
+        return state.favorites.some(item => item.content.trim() === trimmed);
+      }
+
+      function saveHistoryEntry(text, targetName) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        // Remove duplicate existing entry so the newest floats to top
+        state.history = state.history.filter(item => item.content.trim() !== trimmed);
+        state.history.unshift({
+          id: makeId('his'),
+          content: text,
+          target: targetName || '仅复制',
+          createdAt: Date.now()
+        });
+        if (state.history.length > MAX_HISTORY) {
+          state.history = state.history.slice(0, MAX_HISTORY);
+        }
+        safeSet(STORAGE_KEYS.history, state.history);
+        renderHistory();
+        renderCounts();
+      }
+
+      function toggleFavorite(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        const idx = state.favorites.findIndex(item => item.content.trim() === trimmed);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          safeSet(STORAGE_KEYS.favorites, state.favorites);
+          showToast('已取消收藏');
+        } else {
+          state.favorites.unshift({
+            id: makeId('fav'),
+            content: text,
+            createdAt: Date.now()
+          });
+          safeSet(STORAGE_KEYS.favorites, state.favorites);
+          showToast('已添加到收藏');
+        }
+        updateComposerUI();
+        renderFavorites();
+        renderHistory();
+        renderCounts();
+      }
+
+      function autoResizeTextarea() {
+        promptInput.style.height = 'auto';
+        const next = Math.min(Math.max(promptInput.scrollHeight, 118), 300);
+        promptInput.style.height = next + 'px';
+      }
+
+      function updateComposerUI() {
+        const raw = promptInput.value;
+        const hasText = raw.trim().length > 0;
+        const count = raw.length;
+
+        charCount.textContent = count + ' 字';
+        clearBtn.disabled = raw.length === 0;
+        copyOnlyBtn.disabled = !hasText;
+        favBtn.disabled = !hasText;
+
+        const starred = hasText && isFavorited(raw);
+        favBtn.classList.toggle('starred', starred);
+        favBtnIcon.setAttribute('fill', starred ? 'currentColor' : 'none');
+        favBtnText.textContent = starred ? '已收藏' : '收藏';
+
+        launchHint.textContent = hasText ? '点击自动复制并打开网页' : '留空则直接打开网页';
+        launchCards.forEach(card => {
+          const sub = card.querySelector('[data-role="sub"]');
+          if (sub) {
+            sub.textContent = hasText ? '复制并打开' : '直接打开';
+          }
+        });
+
+        safeSet(STORAGE_KEYS.draft, raw);
+      }
+
+      function setPromptWithUndo(newText, label) {
+        const prev = promptInput.value;
+        promptInput.value = newText;
+        autoResizeTextarea();
+        updateComposerUI();
+        promptInput.focus();
+        // Move cursor to end for quick typing
+        const len = newText.length;
+        try {
+          promptInput.setSelectionRange(len, len);
+        } catch (err) {
+          // ignore
+        }
+
+        if (prev && prev !== newText) {
+          showToast(`已填入「${label}」`, '撤销', () => {
+            promptInput.value = prev;
+            autoResizeTextarea();
+            updateComposerUI();
+          });
+        } else {
+          showToast(`已填入「${label}」`);
+        }
+      }
+
+      function renderCounts() {
+        templatesCount.textContent = state.templates.length;
+        historyCount.textContent = state.history.length;
+        favoritesCount.textContent = state.favorites.length;
+      }
+
+      // Render templates
+      function renderTemplates() {
+        templatesList.innerHTML = '';
+        if (state.templates.length === 0) {
+          templatesList.className = 'item-list';
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = '<strong>还没有模板</strong>点击右上角「新增模板」添加常用提示词。';
+          templatesList.appendChild(empty);
+          return;
+        }
+
+        templatesList.className = 'template-grid';
+        state.templates.forEach(tpl => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'item-main';
+          mainBtn.setAttribute('aria-label', `使用模板：${tpl.title}`);
+
+          const title = document.createElement('div');
+          title.className = 'item-title';
+          title.textContent = tpl.title;
+
+          const preview = document.createElement('div');
+          preview.className = 'item-preview';
+          preview.textContent = tpl.content.trim() || '（空白内容）';
+
+          mainBtn.appendChild(title);
+          mainBtn.appendChild(preview);
+          mainBtn.addEventListener('click', () => {
+            setPromptWithUndo(tpl.content, tpl.title);
+          });
+
+          const footer = document.createElement('div');
+          footer.className = 'item-footer';
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'icon-btn';
+          editBtn.setAttribute('aria-label', `编辑模板 ${tpl.title}`);
+          editBtn.title = '编辑';
+          editBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+          editBtn.addEventListener('click', () => openTemplateModal(tpl));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn danger';
+          delBtn.setAttribute('aria-label', `删除模板 ${tpl.title}`);
+          delBtn.title = '删除';
+          delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+          delBtn.addEventListener('click', () => {
+            const idx = state.templates.findIndex(item => item.id === tpl.id);
+            if (idx < 0) return;
+            const removed = state.templates.splice(idx, 1)[0];
+            safeSet(STORAGE_KEYS.templates, state.templates);
+            renderTemplates();
+            renderCounts();
+            showToast(`已删除「${removed.title}」`, '撤销', () => {
+              state.templates.splice(idx, 0, removed);
+              safeSet(STORAGE_KEYS.templates, state.templates);
+              renderTemplates();
+              renderCounts();
+            });
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          footer.appendChild(actions);
+
+          card.appendChild(mainBtn);
+          card.appendChild(footer);
+          templatesList.appendChild(card);
+        });
+      }
+
+      // Render history
+      function renderHistory() {
+        historyList.innerHTML = '';
+        clearHistoryBtn.classList.toggle('hidden', state.history.length === 0);
+
+        if (state.history.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = '<strong>暂无历史记录</strong>每次复制提示词或启动 AI 后会自动保存在这里。';
+          historyList.appendChild(empty);
+          return;
+        }
+
+        state.history.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'item-main';
+          const preview = document.createElement('div');
+          preview.className = 'item-preview';
+          preview.style.color = 'var(--text)';
+          preview.style.fontSize = '13px';
+          preview.textContent = item.content.trim();
+          mainBtn.appendChild(preview);
+          mainBtn.addEventListener('click', () => {
+            setPromptWithUndo(item.content, '历史记录');
+          });
+
+          const footer = document.createElement('div');
+          footer.className = 'item-footer';
+
+          const meta = document.createElement('span');
+          meta.className = 'item-meta';
+          meta.textContent = `${item.target || '已复制'} · ${formatTime(item.createdAt)}`;
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const starred = isFavorited(item.content);
+          const starBtn = document.createElement('button');
+          starBtn.type = 'button';
+          starBtn.className = 'icon-btn' + (starred ? ' starred' : '');
+          starBtn.setAttribute('aria-label', starred ? '取消收藏' : '收藏此记录');
+          starBtn.title = starred ? '取消收藏' : '收藏';
+          starBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="${starred ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+          starBtn.addEventListener('click', () => toggleFavorite(item.content));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn danger';
+          delBtn.setAttribute('aria-label', '删除此记录');
+          delBtn.title = '删除';
+          delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          delBtn.addEventListener('click', () => {
+            state.history = state.history.filter(h => h.id !== item.id);
+            safeSet(STORAGE_KEYS.history, state.history);
+            renderHistory();
+            renderCounts();
+          });
+
+          actions.appendChild(starBtn);
+          actions.appendChild(delBtn);
+          footer.appendChild(meta);
+          footer.appendChild(actions);
+
+          card.appendChild(mainBtn);
+          card.appendChild(footer);
+          historyList.appendChild(card);
+        });
+      }
+
+      // Render favorites
+      function renderFavorites() {
+        favoritesList.innerHTML = '';
+        if (state.favorites.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = '<strong>还没有收藏</strong>在编辑区点击「收藏」，或在历史记录里点星标即可保存。';
+          favoritesList.appendChild(empty);
+          return;
+        }
+
+        state.favorites.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'item-main';
+          const preview = document.createElement('div');
+          preview.className = 'item-preview';
+          preview.style.color = 'var(--text)';
+          preview.style.fontSize = '13px';
+          preview.textContent = item.content.trim();
+          mainBtn.appendChild(preview);
+          mainBtn.addEventListener('click', () => {
+            setPromptWithUndo(item.content, '收藏内容');
+          });
+
+          const footer = document.createElement('div');
+          footer.className = 'item-footer';
+
+          const meta = document.createElement('span');
+          meta.className = 'item-meta';
+          meta.textContent = `收藏于 ${formatTime(item.createdAt)}`;
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'icon-btn';
+          copyBtn.setAttribute('aria-label', '复制收藏内容');
+          copyBtn.title = '复制';
+          copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+          copyBtn.addEventListener('click', async () => {
+            const ok = await copyToClipboard(item.content);
+            showToast(ok ? '已复制收藏内容' : '复制失败，请手动复制');
+          });
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'icon-btn starred';
+          removeBtn.setAttribute('aria-label', '取消收藏');
+          removeBtn.title = '取消收藏';
+          removeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+          removeBtn.addEventListener('click', () => toggleFavorite(item.content));
+
+          actions.appendChild(copyBtn);
+          actions.appendChild(removeBtn);
+          footer.appendChild(meta);
+          footer.appendChild(actions);
+
+          card.appendChild(mainBtn);
+          card.appendChild(footer);
+          favoritesList.appendChild(card);
+        });
+      }
+
+      // Tabs
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        tabButtons.forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        ['templates', 'history', 'favorites'].forEach(name => {
+          const panel = document.getElementById('panel-' + name);
+          if (panel) panel.classList.toggle('hidden', name !== tabName);
+        });
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Template Modal
+      function openTemplateModal(tpl) {
+        tplError.textContent = '';
+        if (tpl) {
+          state.editingTemplateId = tpl.id;
+          templateModalTitle.textContent = '编辑模板';
+          tplTitleInput.value = tpl.title;
+          tplContentInput.value = tpl.content;
+        } else {
+          state.editingTemplateId = null;
+          templateModalTitle.textContent = '新增模板';
+          tplTitleInput.value = '';
+          tplContentInput.value = promptInput.value.trim() ? promptInput.value : '';
+        }
+        templateModal.classList.remove('hidden');
+        setTimeout(() => tplTitleInput.focus(), 60);
+      }
+
+      function closeTplModal() {
+        templateModal.classList.add('hidden');
+        state.editingTemplateId = null;
+        tplError.textContent = '';
+      }
+
+      function saveTemplate() {
+        const title = tplTitleInput.value.trim();
+        const content = tplContentInput.value;
+        if (!title) {
+          tplError.textContent = '请输入模板名称';
+          tplTitleInput.focus();
+          return;
+        }
+        if (!content.trim()) {
+          tplError.textContent = '请输入提示词内容';
+          tplContentInput.focus();
+          return;
+        }
+
+        if (state.editingTemplateId) {
+          const target = state.templates.find(t => t.id === state.editingTemplateId);
+          if (target) {
+            target.title = title;
+            target.content = content;
+          }
+          showToast(`已更新模板「${title}」`);
+        } else {
+          state.templates.push({
+            id: makeId('tpl'),
+            title,
+            content
+          });
+          showToast(`已添加模板「${title}」`);
+        }
+
+        safeSet(STORAGE_KEYS.templates, state.templates);
+        renderTemplates();
+        renderCounts();
+        closeTplModal();
+      }
+
+      addTemplateBtn.addEventListener('click', () => openTemplateModal(null));
+      closeTemplateModal.addEventListener('click', closeTplModal);
+      cancelTemplateBtn.addEventListener('click', closeTplModal);
+      saveTemplateBtn.addEventListener('click', saveTemplate);
+
+      templateModal.addEventListener('click', e => {
+        if (e.target === templateModal) closeTplModal();
+      });
+
+      // Confirm Modal
+      function openConfirmModal(title, desc, onConfirm) {
+        confirmModalTitle.textContent = title;
+        confirmModalDesc.textContent = desc;
+        state.pendingConfirmAction = onConfirm;
+        confirmModal.classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.add('hidden');
+        state.pendingConfirmAction = null;
+      }
+
+      confirmCancelBtn.addEventListener('click', closeConfirm);
+      confirmOkBtn.addEventListener('click', () => {
+        const fn = state.pendingConfirmAction;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+      confirmModal.addEventListener('click', e => {
+        if (e.target === confirmModal) closeConfirm();
+      });
+
+      // Close modals with Escape
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (!templateModal.classList.contains('hidden')) closeTplModal();
+          if (!confirmModal.classList.contains('hidden')) closeConfirm();
+        }
+      });
+
+      // Clear history
+      clearHistoryBtn.addEventListener('click', () => {
+        openConfirmModal(
+          '确认清空历史？',
+          '将移除所有本地历史记录，已收藏的提示词和自定义模板会保留。',
+          () => {
+            state.history = [];
+            safeSet(STORAGE_KEYS.history, state.history);
+            renderHistory();
+            renderCounts();
+            showToast('历史记录已清空');
+          }
+        );
+      });
+
+      // Composer events
+      promptInput.addEventListener('input', () => {
+        autoResizeTextarea();
+        updateComposerUI();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        const prev = promptInput.value;
+        if (!prev) return;
+        promptInput.value = '';
+        autoResizeTextarea();
+        updateComposerUI();
+        promptInput.focus();
+        showToast('已清空输入内容', '撤销', () => {
+          promptInput.value = prev;
+          autoResizeTextarea();
+          updateComposerUI();
+        });
+      });
+
+      favBtn.addEventListener('click', () => {
+        toggleFavorite(promptInput.value);
+      });
+
+      copyOnlyBtn.addEventListener('click', async () => {
+        const text = promptInput.value;
+        if (!text.trim()) return;
+        const ok = await copyToClipboard(text);
+        if (ok) {
+          saveHistoryEntry(text, '仅复制');
+          showToast('已复制到剪贴板');
+        } else {
+          showToast('复制失败，请长按输入框手动复制');
+        }
+      });
+
+      // Launch AI buttons
+      launchCards.forEach(card => {
+        card.addEventListener('click', async () => {
+          const name = card.dataset.name;
+          const url = card.dataset.url;
+          const text = promptInput.value;
+          const hasText = text.trim().length > 0;
+
+          if (hasText) {
+            const ok = await copyToClipboard(text);
+            saveHistoryEntry(text, name);
+            if (ok) {
+              showToast(`已复制提示词，正在打开 ${name}...`);
+            } else {
+              showToast(`复制未成功，正在打开 ${name}...`);
+            }
+          } else {
+            showToast(`正在打开 ${name}...`);
+          }
+
+          window.open(url, '_blank', 'noopener,noreferrer');
+        });
+      });
+
+      // PWA install prompt handler
+      const installAppBtn = document.getElementById('installAppBtn');
+      const pwaDot = document.getElementById('pwaDot');
+      const pwaStatusText = document.getElementById('pwaStatusText');
+      let deferredInstallPrompt = null;
+
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        if (installAppBtn) installAppBtn.classList.remove('hidden');
+      });
+
+      if (installAppBtn) {
+        installAppBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try {
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              showToast('正在安装到桌面...');
+            }
+          } catch (err) {
+            // ignore
+          }
+          deferredInstallPrompt = null;
+          installAppBtn.classList.add('hidden');
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        if (installAppBtn) installAppBtn.classList.add('hidden');
+        if (pwaDot) pwaDot.classList.add('ready');
+        if (pwaStatusText) pwaStatusText.textContent = '已安装为独立应用，可从桌面直接启动。';
+        showToast('已安装到主屏幕');
+      });
+
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        if (pwaDot) pwaDot.classList.add('ready');
+        if (pwaStatusText) pwaStatusText.textContent = '当前正以独立应用模式运行。';
+      }
+
+      // Register Service Worker for offline app-shell caching
+      if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker
+            .register('./sw.js', { scope: './' })
+            .then(() => {
+              if (pwaDot) pwaDot.classList.add('ready');
+              if (pwaStatusText) {
+                const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+                pwaStatusText.textContent = isStandalone
+                  ? '独立应用模式运行中 · 离线缓存已就绪'
+                  : '离线缓存已就绪，可通过浏览器菜单安装到桌面。';
+              }
+            })
+            .catch(() => {
+              if (pwaStatusText) {
+                pwaStatusText.textContent = '离线缓存注册未成功（请确认通过 HTTPS 访问）。';
+              }
+            });
+        });
+      }
+
+      // Initialize draft & render
+      const savedDraft = safeGet(STORAGE_KEYS.draft, '');
+      if (typeof savedDraft === 'string' && savedDraft.length > 0) {
+        promptInput.value = savedDraft;
+      }
+
+      autoResizeTextarea();
+      updateComposerUI();
+      renderTemplates();
+      renderHistory();
+      renderFavorites();
+      renderCounts();
+    })();
+  </script>
+</body>
+</html>
